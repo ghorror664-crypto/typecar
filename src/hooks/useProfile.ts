@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Profile } from '../types/game'
-import { getAuthGameProfile, saveAuthGameProfile } from '../services/authService'
+import { FRAMES } from '../types/game'
+import {
+  getAuthGameProfile,
+  saveAuthGameProfile,
+  syncAuthEarnedProfileFrames,
+} from '../services/authService'
+import { LEADERBOARD_UPDATED_EVENT } from '../services/leaderboardService'
 import {
   loadAccountProfile,
   loadProfile,
@@ -10,15 +16,19 @@ import {
 } from '../services/storage'
 
 export function useProfile(userId: string | null, canSync: boolean, onSyncError: () => void) {
-  const [profile, setProfile] = useState<Profile>(() =>
-    userId ? loadAccountProfile(userId) : loadProfile())
+  const [profile, setProfile] = useState<Profile>(() => {
+    if (!userId) return loadProfile()
+    return { ...loadAccountProfile(userId), selectedFrame: 0 }
+  })
   const [profileOwnerId] = useState(userId)
   const [hydratedUserId, setHydratedUserId] = useState<string | null>(null)
   const initialProfile = useRef(profile)
   const syncErrorReported = useRef(false)
+  const lastAttemptedFrameSync = useRef<string | null>(null)
 
   useEffect(() => {
     syncErrorReported.current = false
+    lastAttemptedFrameSync.current = null
     const localProfile = initialProfile.current
 
     if (!userId || !canSync) return
@@ -26,7 +36,7 @@ export function useProfile(userId: string | null, canSync: boolean, onSyncError:
     let active = true
     void (async () => {
       try {
-        const remoteProfile = await getAuthGameProfile(userId)
+        const remoteProfile = await getAuthGameProfile(userId, localProfile)
         if (!active) return
         if (remoteProfile) {
           setProfile(remoteProfile)
@@ -61,8 +71,23 @@ export function useProfile(userId: string | null, canSync: boolean, onSyncError:
     if (!userId || hydratedUserId !== userId) return
 
     const timer = window.setTimeout(() => {
-      void saveAuthGameProfile(userId, profile).then(() => {
-        syncErrorReported.current = false
+      const earnedFrameProgress = FRAMES.slice(1).map(({ benchmark }) => [
+        benchmark,
+        profile.bench[benchmark] ?? 0,
+      ] as const)
+      const hasEarnedFrames = earnedFrameProgress.some(([, completed]) => completed >= 3)
+      const frameProgressKey = JSON.stringify(earnedFrameProgress)
+
+      void saveAuthGameProfile(userId, profile).then(async () => {
+        try {
+          if (hasEarnedFrames && lastAttemptedFrameSync.current !== frameProgressKey) {
+            lastAttemptedFrameSync.current = frameProgressKey
+            await syncAuthEarnedProfileFrames(userId)
+          }
+          syncErrorReported.current = false
+        } finally {
+          window.dispatchEvent(new Event(LEADERBOARD_UPDATED_EVENT))
+        }
       }).catch((error: unknown) => {
         console.error('Authenticated game profile could not be synchronized:', error)
         if (!syncErrorReported.current) {

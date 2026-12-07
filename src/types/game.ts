@@ -33,6 +33,7 @@ export interface Profile {
   rating: number
   hist: MatchRecord[]
   bench: Record<number, number>
+  selectedFrame: number
   perfect: boolean
   beat: Record<string, number>
   img: string
@@ -54,6 +55,9 @@ export interface TestSettings {
 export interface RaceSettings {
   limit: number
   len: number
+  mode: TestMode
+  duration: 30 | 60 | 90
+  bots: number
   lang: Language
   diff: Difficulty
   ranked: boolean
@@ -64,6 +68,7 @@ export interface RacePlayer {
   n: string
   me: boolean
   bot: boolean
+  avatarUrl?: string | null
   ready: boolean
   frame: number
   progress: number
@@ -72,6 +77,9 @@ export interface RacePlayer {
   errors: number
   finishTime: number | null
   targetWpm: number
+  place?: number | null
+  xpEarned?: number
+  ratingChange?: number
 }
 
 export interface RaceResult {
@@ -103,6 +111,7 @@ export const DEFAULT_PROFILE: Profile = {
   rating: 800,
   hist: [],
   bench: {},
+  selectedFrame: 0,
   perfect: false,
   beat: {},
   img: '',
@@ -116,11 +125,12 @@ export const DEFAULT_PROFILE: Profile = {
 
 export const FRAMES = [
   { name: 'Default', benchmark: 0, color: '#343a40' },
-  { name: 'Bronze', benchmark: 30, color: '#cd7f32' },
-  { name: 'Silver', benchmark: 50, color: '#c0c8d0' },
-  { name: 'Gold', benchmark: 70, color: '#e8c24a' },
-  { name: 'Diamond', benchmark: 100, color: '#9b5de5' },
-  { name: 'Ace', benchmark: 130, color: '#b6f34a' },
+  { name: 'Bronze', benchmark: 20, color: '#cd7f32' },
+  { name: 'Silver', benchmark: 40, color: '#c0c8d0' },
+  { name: 'Gold', benchmark: 60, color: '#e8c24a' },
+  { name: 'Diamond', benchmark: 80, color: '#7fe0ff' },
+  { name: 'Crown', benchmark: 105, color: '#f3aa4e' },
+  { name: 'Conqueror', benchmark: 130, color: '#ff654f' },
 ] as const
 
 export const RANKS = [

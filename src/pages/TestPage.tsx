@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowRight, RotateCcw } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { FrameUnlockCelebration } from '../components/FrameUnlockCelebration'
 import { TypingText } from '../components/TypingText'
 import { useApp } from '../context/useApp'
 import { generateText } from '../data/words'
 import { useTypingEngine } from '../hooks/useTypingEngine'
 import type { Difficulty, Language, TestMode, TestSettings } from '../types/game'
 import type { TypingSnapshot } from '../hooks/useTypingEngine'
-import { FRAMES } from '../types/game'
 import { recordMatch } from '../services/storage'
+import { FRAMES } from '../types/game'
+import { recordVerifiedFrameRun } from '../utils/game'
 
 const MODES: { mode: TestMode; value: number; label: string }[] = [
   { mode: 'time', value: 15, label: '15s' },
@@ -47,6 +49,8 @@ export function TestPage() {
     duration: number
     xp: number
     personalRecord: boolean
+    newFrames: number[]
+    frameNotice: string
   } | null>(null)
   const doneRef = useRef(false)
   const finishTest = useCallback(
@@ -60,23 +64,28 @@ export function TestPage() {
       const wpm = Math.round(snapshot.correctCharacters / 5 / (duration / 60))
       const xp = 10 + Math.round((wpm * duration) / 20)
       const personalRecord = wpm > profile.best
+      const frameProgress = recordVerifiedFrameRun(profile, wpm)
+      const nextBench = frameProgress.bench
+      let frameNotice = ''
+      const eligibleFrame = [...FRAMES].reverse().find((frame) =>
+        wpm >= frame.benchmark && frame.benchmark > 0)
+      if (eligibleFrame) {
+        const completed = nextBench[eligibleFrame.benchmark] ?? 0
+        if (completed < 3) {
+          frameNotice = `${eligibleFrame.name}: ${completed}/3 qualifying games. ${3 - completed} more to unlock.`
+        }
+      } else {
+        frameNotice = `Reach ${FRAMES[1].benchmark} WPM in a game to start earning a frame.`
+      }
 
       setProfile((current) => {
         let next = {
           ...current,
           tests: current.tests + 1,
           best: Math.max(current.best, wpm),
+          bench: recordVerifiedFrameRun(current, wpm).bench,
           perfect: current.perfect || (snapshot.accuracy === 100 && snapshot.correctCharacters >= 20),
           xp: current.xp + xp,
-        }
-        if (settings.mode === 'time' && settings.val === 60 && snapshot.accuracy >= 95) {
-          const attempts = { ...next.bench }
-          FRAMES.forEach((frame, index) => {
-            if (index && wpm >= frame.benchmark) {
-              attempts[frame.benchmark] = (attempts[frame.benchmark] ?? 0) + 1
-            }
-          })
-          next = { ...next, bench: attempts }
         }
         next = recordMatch(next, {
           k: `Solo ${settings.mode === 'time' ? `${settings.val}s` : `${settings.val} words`}`,
@@ -97,9 +106,11 @@ export function TestPage() {
         duration,
         xp,
         personalRecord,
+        newFrames: frameProgress.unlockedFrames,
+        frameNotice,
       })
     },
-    [profile.best, setProfile, settings],
+    [profile, setProfile, settings],
   )
 
   const engine = useTypingEngine(text, {
@@ -205,6 +216,12 @@ export function TestPage() {
 
       {result ? (
         <section className="result-panel card">
+          {result.newFrames.length > 0 && (
+            <FrameUnlockCelebration
+              frameIndexes={result.newFrames}
+              onClose={() => setResult((current) => current ? { ...current, newFrames: [] } : current)}
+            />
+          )}
           <div className="result-heading">
             <div>
               <span className="eyebrow">TEST COMPLETE</span>
@@ -222,6 +239,7 @@ export function TestPage() {
             <Stat value={`${Math.round(result.duration)}s`} label="Duration" />
             <Stat value={`+${result.xp}`} label="XP earned" />
           </div>
+          {result.frameNotice && <p className="muted small frame-progress-notice">{result.frameNotice}</p>}
           <Link className="text-link" to="/profile">View your profile <ArrowRight size={14} /></Link>
         </section>
       ) : (
@@ -234,7 +252,12 @@ export function TestPage() {
             <Stat value={engine.wpm} label="WPM" />
             <Stat value={`${engine.accuracy}%`} label="Accuracy" />
           </div>
-          <TypingText text={text} statuses={engine.statuses} cursor={engine.cursor} />
+          <TypingText
+            text={text}
+            statuses={engine.statuses}
+            cursor={engine.cursor}
+            scrollWithCursor={false}
+          />
           <div className="typing-footer">
             <button type="button" className="button" onClick={restart}>
               <RotateCcw size={15} /> Restart <kbd>Tab</kbd>

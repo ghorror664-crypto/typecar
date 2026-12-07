@@ -1,6 +1,7 @@
 import {
   ChartNoAxesColumnIncreasing,
   Flag,
+  ImageOff,
   LogOut,
   Settings,
   Trophy,
@@ -8,12 +9,13 @@ import {
   UsersRound,
 } from 'lucide-react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Avatar } from './Avatar'
 import { GuestUpgradeBanner } from './GuestUpgradeBanner'
 import { useApp } from '../context/useApp'
 import { useAuth } from '../context/useAuth'
 import { getLevel } from '../utils/game'
+import { LEADERBOARD_UPDATED_EVENT } from '../services/leaderboardService'
 
 const publicLinks = [
   { to: '/race', label: 'Race', Icon: Flag },
@@ -22,7 +24,6 @@ const publicLinks = [
 ]
 const accountLinks = [
   { to: '/friends', label: 'Friends', Icon: UsersRound },
-  { to: '/profile', label: 'Profile', Icon: UserRound },
 ]
 
 export function AppShell() {
@@ -30,17 +31,39 @@ export function AppShell() {
   const auth = useAuth()
   const navigate = useNavigate()
   const [accountMenuOpen, setAccountMenuOpen] = useState(false)
+  const [confirmSignOut, setConfirmSignOut] = useState(false)
   const level = getLevel(profile.xp)
 
   const logout = async () => {
     try {
       await auth.signOut()
       setAccountMenuOpen(false)
+      setConfirmSignOut(false)
       navigate('/login', { replace: true })
     } catch (error) {
       toast(error instanceof Error ? error.message : 'Could not sign out.')
     }
   }
+
+  const removeAvatar = async () => {
+    try {
+      await auth.removeAvatar()
+      window.dispatchEvent(new Event(LEADERBOARD_UPDATED_EVENT))
+      setAccountMenuOpen(false)
+      toast('Avatar photo removed')
+    } catch (error) {
+      toast(error instanceof Error ? error.message : 'Avatar photo could not be removed.')
+    }
+  }
+
+  useEffect(() => {
+    if (!confirmSignOut) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setConfirmSignOut(false)
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [confirmSignOut])
 
   return (
     <>
@@ -62,20 +85,24 @@ export function AppShell() {
         <div className="header-account">
           {auth.isAuthenticated ? (
             <>
-              <button type="button" className="icon-button settings-shortcut" onClick={() => navigate('/settings')} aria-label="Settings" title="Settings">
-                <Settings size={18} />
-              </button>
               <span className="level-chip">Lv {level.level}</span>
               <div className="account-menu-wrap">
                 <button type="button" className="account-menu-trigger" onClick={() => setAccountMenuOpen((open) => !open)} aria-expanded={accountMenuOpen} aria-label="Open account menu">
-                  <Avatar name={auth.profile?.displayName || auth.profile?.username || 'You'} me size={34} />
-                  <span>{auth.profile?.username ?? auth.user?.email}</span>
+                  <Avatar name={auth.profile?.displayName || auth.profile?.username || 'You'} me size={56} />
+                  <span>{auth.profile?.displayName || auth.profile?.username || 'Profile'}</span>
                 </button>
                 {accountMenuOpen && (
                   <div className="account-menu">
                     <strong>{auth.profile?.displayName || auth.profile?.username || 'TypeRace player'}</strong>
                     <button type="button" onClick={() => { setAccountMenuOpen(false); navigate('/profile') }}><UserRound size={15} /> Profile</button>
-                    <button type="button" onClick={() => void logout()}><LogOut size={15} /> Sign out</button>
+                    {auth.profile?.avatarUrl && (
+                      <button
+                        type="button"
+                        onClick={() => void removeAvatar()}
+                      ><ImageOff size={15} /> Remove avatar photo</button>
+                    )}
+                    <button type="button" onClick={() => { setAccountMenuOpen(false); navigate('/settings') }}><Settings size={15} /> Settings</button>
+                    <button type="button" onClick={() => { setAccountMenuOpen(false); setConfirmSignOut(true) }}><LogOut size={15} /> Sign out</button>
                   </div>
                 )}
               </div>
@@ -92,6 +119,26 @@ export function AppShell() {
       <main className="main-content">
         <Outlet />
       </main>
+      {confirmSignOut && (
+        <div className="modal-backdrop" role="presentation" onClick={() => setConfirmSignOut(false)}>
+          <section
+            className="modal-card signout-confirmation"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="signout-title"
+            aria-describedby="signout-description"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <span className="eyebrow">ACCOUNT</span>
+            <h2 id="signout-title">Sign out?</h2>
+            <p id="signout-description" className="muted">Are you sure you want to sign out of your TypeRace account?</p>
+            <div className="button-row">
+              <button type="button" className="button button-danger" onClick={() => void logout()}>Yes, sign out</button>
+              <button type="button" className="button" autoFocus onClick={() => setConfirmSignOut(false)}>No, stay signed in</button>
+            </div>
+          </section>
+        </div>
+      )}
     </>
   )
 }

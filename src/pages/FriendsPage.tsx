@@ -1,62 +1,116 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Search, UserCheck, UserMinus, UserPlus, UsersRound } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
 import { PageTitle } from '../components/PageTitle'
-import { useApp } from '../context/useApp'
 import { useAuth } from '../context/useAuth'
-
-const LOCAL_USERS = [
-  'Avery Parker',
-  'Jordan Lee',
-  'Morgan Reed',
-  'Sam Rivera',
-  'Taylor Brooks',
-  'Casey Nguyen',
-  'Riley Chen',
-  'Jamie Patel',
-]
-const STATUS: Record<string, string> = {
-  online: 'Online',
-  playing: 'In a match',
-  offline: 'Offline',
-}
+import {
+  getFriendNetwork,
+  removePlayerFriend,
+  respondToFriendRequest,
+  searchPlayers,
+  sendPlayerFriendRequest,
+} from '../services/friendsService'
+import { LEADERBOARD_UPDATED_EVENT } from '../services/leaderboardService'
+import type { FriendNetworkEntry, PlayerSearchResult } from '../services/friendsService'
 
 export function FriendsPage() {
-  const { profile, setProfile, toast } = useApp()
   const { isGuest } = useAuth()
   const [query, setQuery] = useState('')
-  const searchResults = useMemo(() => {
-    const text = query.trim().toLowerCase()
-    if (!text) return []
-    return LOCAL_USERS.filter(
-      (name) =>
-        name.toLowerCase().includes(text) &&
-        !profile.fr.some((friend) => friend.n === name) &&
-        !profile.pend.includes(name),
-    )
-  }, [profile.fr, profile.pend, query])
+  const [network, setNetwork] = useState<FriendNetworkEntry[]>([])
+  const [searchState, setSearchState] = useState<{
+    username: string
+    results: PlayerSearchResult[]
+    loading: boolean
+    message: string
+  }>({ username: '', results: [], loading: false, message: '' })
+  const [networkLoading, setNetworkLoading] = useState(true)
+  const [pendingAction, setPendingAction] = useState('')
+  const [error, setError] = useState('')
+  const [feedback, setFeedback] = useState('')
 
-  const sendRequest = (name: string) => {
-    setProfile((current) => ({ ...current, pend: [...current.pend, name] }))
-    toast(`Friend request sent to ${name}`)
+  const loadNetwork = async () => {
+    const entries = await getFriendNetwork()
+    setNetwork(entries)
+    return entries
   }
 
-  const acceptRequest = (name: string) => {
-    setProfile((current) => ({
-      ...current,
-      rq: current.rq.filter((request) => request !== name),
-      fr: [...current.fr, { n: name, s: 'online' }],
-    }))
-    toast(`${name} added to your friends`)
-  }
+  useEffect(() => {
+    if (isGuest) return
 
-  const removeFriend = (name: string) => {
-    setProfile((current) => ({ ...current, fr: current.fr.filter((friend) => friend.n !== name) }))
-    toast(`${name} removed`)
-  }
+    let active = true
+    const refreshNetwork = () => {
+      void getFriendNetwork().then((entries) => {
+        if (active) setNetwork(entries)
+      }).catch((reason: unknown) => {
+        if (active) setError(reason instanceof Error ? reason.message : 'Could not load your friends.')
+      }).finally(() => {
+        if (active) setNetworkLoading(false)
+      })
+    }
+    refreshNetwork()
+    window.addEventListener(LEADERBOARD_UPDATED_EVENT, refreshNetwork)
+    return () => {
+      active = false
+      window.removeEventListener(LEADERBOARD_UPDATED_EVENT, refreshNetwork)
+    }
+  }, [isGuest])
 
-  const inviteFriend = (name: string) => {
-    toast(`Invite ready for ${name} · create a local room to race`)
+  useEffect(() => {
+    const username = query.trim().replace(/^@+/, '').toLowerCase()
+    if (username.length < 3) return
+
+    let active = true
+    const timer = window.setTimeout(() => {
+      setSearchState({ username, results: [], loading: true, message: '' })
+      void searchPlayers(username).then((players) => {
+        if (!active) return
+        setSearchState({
+          username,
+          results: players,
+          loading: false,
+          message: players.length ? '' : 'No users found. Search by their exact username or prefix.',
+        })
+      }).catch((reason: unknown) => {
+        if (!active) return
+        setSearchState({
+          username,
+          results: [],
+          loading: false,
+          message: reason instanceof Error ? reason.message : 'Player search failed.',
+        })
+      })
+    }, 300)
+    return () => {
+      active = false
+      window.clearTimeout(timer)
+    }
+  }, [query])
+
+  const incoming = useMemo(() => network.filter((entry) => entry.relation === 'incoming'), [network])
+  const outgoing = useMemo(() => network.filter((entry) => entry.relation === 'outgoing'), [network])
+  const friends = useMemo(() => network.filter((entry) => entry.relation === 'friend'), [network])
+  const normalizedQuery = query.trim().replace(/^@+/, '').toLowerCase()
+  const currentSearch = searchState.username === normalizedQuery ? searchState : null
+
+  const act = async (
+    key: string,
+    operation: () => Promise<string | void>,
+    successMessage: string | ((entries: FriendNetworkEntry[]) => string),
+  ) => {
+    setPendingAction(key)
+    setError('')
+    setFeedback('')
+    try {
+      const actionMessage = await operation()
+      const entries = await loadNetwork()
+      setError('')
+      setFeedback(actionMessage || (typeof successMessage === 'function' ? successMessage(entries) : successMessage))
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'The friend action failed.')
+    } finally {
+      setPendingAction('')
+    }
   }
 
   if (isGuest) {
@@ -72,66 +126,151 @@ export function FriendsPage() {
 
   return (
     <section>
-      <PageTitle title="Friends" subtitle="Build your grid and invite friends to practice races." />
+      <PageTitle title="Friends" subtitle="Find players by username and add them to your friends." />
       <div className="friend-search">
         <Search size={17} />
+        <span className="friend-search-at" aria-hidden="true">@</span>
         <input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search local practice users"
-          aria-label="Search users"
+          placeholder="Search by username"
+          aria-label="Search users by username"
+          autoComplete="off"
         />
-        <span className="search-mode">LOCAL</span>
+        <span className="search-mode">SUPABASE</span>
       </div>
       {query.trim() && (
-        <div className="card friend-search-results">
-          {searchResults.length ? searchResults.map((name) => (
-            <div className="player-row" key={name}>
-              <Avatar name={name} size={36} />
-              <div className="player-row-main"><strong>{name}</strong><span>Local practice profile</span></div>
-              <button type="button" className="button button-small" onClick={() => sendRequest(name)}>
-                <UserPlus size={14} /> Add friend
-              </button>
-            </div>
-          )) : <p className="muted small">No local profiles found. Online user search needs a backend.</p>}
+        <div className="card friend-search-results" aria-live="polite">
+          {normalizedQuery.length < 3
+            ? <p className="muted small">Enter at least 3 username characters.</p>
+            : currentSearch?.loading || !currentSearch
+              ? <p className="muted small">Searching usernames…</p>
+              : null}
+          {currentSearch?.message && <p className="muted small">{currentSearch.message}</p>}
+          {!currentSearch?.loading && currentSearch?.results.map((player) => {
+            const relation = network.find((entry) => entry.id === player.id)
+            const actionKey = relation?.requestId ?? player.id
+            const requestId = relation?.requestId
+            return (
+              <div className="player-row" key={player.id}>
+              <Link className="friend-profile-link" to={`/profile/${player.id}`} aria-label={`View ${player.displayName || player.username}'s profile`}>
+                <Avatar name={player.displayName || player.username} image={player.avatarUrl ?? undefined} frame={player.frame} size={44} />
+                <span className="player-row-main">
+                  <strong>{player.displayName || player.username}</strong>
+                  <span>@{player.username}</span>
+                </span>
+              </Link>
+                {relation?.relation === 'friend' ? (
+                  <button type="button" className="button button-small" disabled><UserCheck size={14} /> Friends</button>
+                ) : relation?.relation === 'outgoing' ? (
+                  <button type="button" className="button button-small" disabled><UserCheck size={14} /> Pending</button>
+                ) : relation?.relation === 'incoming' ? (
+                  <button
+                    type="button"
+                    className="button button-primary button-small"
+                    disabled={networkLoading || pendingAction === actionKey || !requestId}
+                    onClick={() => requestId && void act(
+                      actionKey,
+                      () => respondToFriendRequest(requestId, true),
+                      `You are now friends with @${player.username}.`,
+                    )}
+                  ><UserCheck size={14} /> Accept</button>
+                ) : (
+                  <button
+                    type="button"
+                    className="button button-small"
+                    disabled={networkLoading || pendingAction === player.id}
+                    onClick={() => void act(
+                      player.id,
+                      async () => {
+                        const outcome = await sendPlayerFriendRequest(player.id)
+                        if (outcome.type === 'accepted') return `You are now friends with @${player.username}.`
+                        if (outcome.type === 'already_friends') return `You are already friends with @${player.username}.`
+                        if (outcome.type === 'updated') return undefined
+                        return `Friend request sent to @${player.username}.`
+                      },
+                      (entries) => {
+                        const updatedRelation = entries.find((entry) => entry.id === player.id)?.relation
+                        if (updatedRelation === 'friend') return `You are now friends with @${player.username}.`
+                        if (updatedRelation === 'outgoing') return `Friend request sent to @${player.username}.`
+                        if (updatedRelation === 'incoming') return `@${player.username} has already sent you a request.`
+                        throw new Error('Supabase completed the friend request, but the updated relationship was not returned.')
+                      },
+                    )}
+                  >
+                    <UserPlus size={14} /> Add friend
+                  </button>
+                )}
+              </div>
+            )
+          })}
         </div>
       )}
+      {error && <p className="text-error small" role="alert">{error}</p>}
+      {feedback && <p className="muted small" role="status">{feedback}</p>}
 
       <section className="friends-section">
-        <div className="section-heading"><h2><UserCheck size={18} /> Requests</h2><span>{profile.rq.length}</span></div>
+        <div className="section-heading"><h2><UserCheck size={18} /> Requests</h2><span>{incoming.length}</span></div>
         <div className="card">
-          {profile.rq.length ? profile.rq.map((name) => (
-            <div className="player-row" key={name}>
-              <Avatar name={name} size={38} />
-              <div className="player-row-main"><strong>{name}</strong><span>Wants to join your grid</span></div>
-              <button type="button" className="button button-primary button-small" onClick={() => acceptRequest(name)}>Accept</button>
-              <button type="button" className="button button-small" onClick={() => setProfile((current) => ({ ...current, rq: current.rq.filter((request) => request !== name) }))}>Decline</button>
+          {networkLoading ? <p className="empty-note">Loading friend requests…</p> : incoming.length ? incoming.map((entry) => (
+            <div className="player-row" key={entry.requestId}>
+              <Link className="friend-profile-link" to={`/profile/${entry.id}`} aria-label={`View ${entry.displayName || entry.username}'s profile`}>
+                <Avatar name={entry.displayName || entry.username} image={entry.avatarUrl ?? undefined} frame={entry.frame} size={44} />
+                <span className="player-row-main"><strong>{entry.displayName || entry.username}</strong><span>@{entry.username}</span></span>
+              </Link>
+              <button
+                type="button"
+                className="button button-primary button-small"
+                disabled={pendingAction === entry.requestId}
+                onClick={() => entry.requestId && void act(entry.requestId, () => respondToFriendRequest(entry.requestId!, true), 'Friend request accepted.')}
+              >Accept</button>
+              <button
+                type="button"
+                className="button button-small"
+                disabled={pendingAction === entry.requestId}
+                onClick={() => entry.requestId && void act(entry.requestId, () => respondToFriendRequest(entry.requestId!, false), 'Friend request declined.')}
+              >Decline</button>
             </div>
           )) : <p className="empty-note">No pending requests.</p>}
         </div>
       </section>
 
       <section className="friends-section">
-        <div className="section-heading">
-          <h2><UsersRound size={18} /> Your friends</h2>
-          <span>{profile.fr.length}</span>
-        </div>
+        <div className="section-heading"><h2><UserPlus size={18} /> Sent requests</h2><span>{outgoing.length}</span></div>
         <div className="card">
-          {profile.fr.length ? profile.fr.map((friend) => (
-            <div className="player-row" key={friend.n}>
-              <Avatar name={friend.n} size={40} frame={1} />
-              <div className="player-row-main">
-                <strong>{friend.n}</strong>
-                <span className={`friend-status status-${friend.s}`}><i />{STATUS[friend.s]}</span>
-              </div>
-              <button type="button" className="button button-small" disabled={friend.s === 'offline'} onClick={() => inviteFriend(friend.n)}>Invite</button>
-              <button type="button" className="icon-button danger-icon" onClick={() => removeFriend(friend.n)} aria-label={`Remove ${friend.n}`}>
-                <UserMinus size={16} />
-              </button>
+          {outgoing.length ? outgoing.map((entry) => (
+            <div className="player-row" key={entry.requestId}>
+              <Link className="friend-profile-link" to={`/profile/${entry.id}`} aria-label={`View ${entry.displayName || entry.username}'s profile`}>
+                <Avatar name={entry.displayName || entry.username} image={entry.avatarUrl ?? undefined} frame={entry.frame} size={44} />
+                <span className="player-row-main"><strong>{entry.displayName || entry.username}</strong><span>@{entry.username} · Request sent</span></span>
+              </Link>
             </div>
-          )) : <p className="empty-note">No friends yet. Search local practice users above.</p>}
+          )) : <p className="empty-note">No sent requests.</p>}
         </div>
-        <p className="muted small friends-footnote">These are local demo profiles. Real presence, friend requests, and invitations need an online service.</p>
+      </section>
+
+      <section className="friends-section">
+        <div className="section-heading"><h2><UsersRound size={18} /> Your friends</h2><span>{friends.length}</span></div>
+        <div className="card">
+          {friends.length ? friends.map((entry) => (
+            <div className="player-row" key={entry.id}>
+              <Link className="friend-profile-link" to={`/profile/${entry.id}`} aria-label={`View ${entry.displayName || entry.username}'s profile`}>
+                <Avatar name={entry.displayName || entry.username} image={entry.avatarUrl ?? undefined} frame={entry.frame} size={48} />
+                <span className="player-row-main">
+                  <strong>{entry.displayName || entry.username}</strong>
+                  <span>@{entry.username}</span>
+                </span>
+              </Link>
+              <button
+                type="button"
+                className="icon-button danger-icon"
+                disabled={pendingAction === entry.id}
+                onClick={() => void act(entry.id, () => removePlayerFriend(entry.id), 'Friend removed.')}
+                aria-label={`Remove @${entry.username}`}
+              ><UserMinus size={16} /></button>
+            </div>
+          )) : <p className="empty-note">No friends yet. Search for someone by @username above.</p>}
+        </div>
       </section>
     </section>
   )

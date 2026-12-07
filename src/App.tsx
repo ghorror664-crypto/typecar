@@ -8,6 +8,7 @@ import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { LeaderboardPage } from './pages/LeaderboardPage'
 import { LoginPage } from './pages/LoginPage'
 import { ProfilePage } from './pages/ProfilePage'
+import { PublicProfilePage } from './pages/PublicProfilePage'
 import { RacePage } from './pages/RacePage'
 import { RegisterPage } from './pages/RegisterPage'
 import { ResetPasswordPage } from './pages/ResetPasswordPage'
@@ -34,6 +35,7 @@ function App() {
           <Route path="/race" element={<RacePage />} />
           <Route path="/test" element={<TestPage />} />
           <Route path="/leaderboard" element={<LeaderboardPage />} />
+          <Route path="/profile/:userId" element={<PublicProfilePage />} />
           <Route element={<ProtectedRoute />}>
             <Route path="/friends" element={<FriendsPage />} />
             <Route path="/profile" element={<ProfilePage />} />
@@ -47,9 +49,10 @@ function App() {
 }
 
 function HomeRedirect() {
-  const { isAuthenticated, loading } = useAuth()
-  if (loading) return <div className="auth-loading" role="status">Sessiya tekshirilmoqda…</div>
-  return <Navigate to={isAuthenticated ? '/race' : '/test'} replace />
+  const { isAuthenticated, loading, profileLoading, needsOnboarding } = useAuth()
+  if (loading || profileLoading) return <div className="auth-loading" role="status">Checking your session…</div>
+  if (isAuthenticated) return <Navigate to={needsOnboarding ? '/register' : '/race'} replace />
+  return <Navigate to="/test" replace />
 }
 
 export default App

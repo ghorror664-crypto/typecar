@@ -1,54 +1,55 @@
-import { useEffect, useState } from 'react'
-import { ArrowLeft, Eye, EyeOff, Mail } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { ArrowLeft, Check, Flag } from 'lucide-react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import type { User } from '@supabase/supabase-js'
 import { AuthError } from '../components/AuthError'
-import { GoogleMark } from '../components/GoogleMark'
 import { AuthLayout } from '../components/AuthLayout'
+import { GoogleMark } from '../components/GoogleMark'
+import { OtpInput } from '../components/OtpInput'
 import { useAuth } from '../context/useAuth'
+import { clearPendingRegistration, readPendingRegistration, savePendingRegistrationEmail } from '../lib/authState'
 import { supabase } from '../lib/supabase'
 import { supabaseConfigError } from '../lib/supabaseConfig'
 import {
   authErrorMessage,
   checkUsernameAvailability,
   finishRegistration,
-  normalizeUsername,
   normalizeRoomCode,
+  normalizeUsername,
   sendRegistrationOtp,
   signInWithGoogle,
   validateUsername,
   verifyRegistrationOtp,
 } from '../services/authService'
 
-type RegistrationStep = 'email' | 'verification' | 'username'
+type RegistrationStep = 'email' | 'verification' | 'username' | 'complete'
+type AvailabilityStatus = 'checking' | 'available' | 'taken' | 'unknown'
 
+const RESEND_SECONDS = 60
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+const steps: Array<{ key: RegistrationStep; label: string }> = [
+  { key: 'email', label: 'Email' },
+  { key: 'verification', label: 'Verification' },
+  { key: 'username', label: 'Username' },
+  { key: 'complete', label: 'Complete' },
+]
 
 export function RegisterPage() {
   const navigate = useNavigate()
-  const { user, isAuthenticated, loading: authLoading, profileLoading } = useAuth()
-  const [step, setStep] = useState<RegistrationStep>('email')
-  const [email, setEmail] = useState('')
+  const { user, isAuthenticated, needsOnboarding, loading: authLoading, profileLoading, refreshProfile } = useAuth()
+  const initialPendingEmail = useMemo(() => readPendingRegistration()?.email ?? '', [])
+  const [step, setStep] = useState<RegistrationStep>(initialPendingEmail ? 'verification' : 'email')
+  const [email, setEmail] = useState(initialPendingEmail)
   const [otp, setOtp] = useState('')
   const [verifiedUser, setVerifiedUser] = useState<User | null>(null)
   const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
   const [pending, setPending] = useState(false)
   const [googlePending, setGooglePending] = useState(false)
   const [error, setError] = useState('')
   const [resendCooldown, setResendCooldown] = useState(0)
-  const [usernameAvailability, setUsernameAvailability] = useState<{
-    username: string
-    status: 'checking' | 'available' | 'taken' | 'unknown'
-  } | null>(null)
-  const registrationPending = isAuthenticated && user?.user_metadata.registration_pending === true
-  const currentStep = registrationPending ? 'username' : step
-  const usernameValue = normalizeUsername(username)
-  const usernameError = usernameValue ? validateUsername(usernameValue) : null
-  const registrationUser = verifiedUser ?? (
-    user?.user_metadata.registration_pending === true ? user : null
-  )
+  const [availability, setAvailability] = useState<{ username: string; status: AvailabilityStatus } | null>(null)
+  const resumed = useRef(false)
 
   useEffect(() => {
     if (resendCooldown <= 0) return
@@ -58,51 +59,84 @@ export function RegisterPage() {
     return () => window.clearTimeout(timer)
   }, [resendCooldown])
 
+  // An authenticated user without a username resumes at the username step
+  // (fresh OTP registration or a first-time Google sign-in).
   useEffect(() => {
-    if (currentStep !== 'username' || !usernameValue || usernameError) {
-      return
-    }
+    if (resumed.current || authLoading || profileLoading || !isAuthenticated || !needsOnboarding) return
+    resumed.current = true
+    setEmail(readPendingRegistration()?.email ?? user?.email ?? '')
+    setVerifiedUser(user)
+    setStep('username')
+  }, [authLoading, profileLoading, isAuthenticated, needsOnboarding, user])
 
+  const normalizedUsername = normalizeUsername(username)
+  const usernameError = normalizedUsername ? validateUsername(normalizedUsername) : null
+  const currentStep: RegistrationStep = isAuthenticated && needsOnboarding && step !== 'complete'
+    ? 'username'
+    : step
+  const usernameStatus: AvailabilityStatus | null = !normalizedUsername || usernameError
+    ? null
+    : availability?.username === normalizedUsername
+      ? availability.status
+      : 'checking'
+  const registrationUser = verifiedUser ?? user
+
+  useEffect(() => {
+    if (currentStep !== 'username' || !normalizedUsername || usernameError) return
     let active = true
     const timer = window.setTimeout(() => {
-      setUsernameAvailability({ username: usernameValue, status: 'checking' })
-      void checkUsernameAvailability(usernameValue, registrationUser?.id).then((available) => {
+      setAvailability({ username: normalizedUsername, status: 'checking' })
+      void checkUsernameAvailability(normalizedUsername).then((available) => {
         if (!active) return
-        setUsernameAvailability({
-          username: usernameValue,
+        setAvailability({
+          username: normalizedUsername,
           status: available === null ? 'unknown' : available ? 'available' : 'taken',
         })
       })
     }, 350)
-
     return () => {
       active = false
       window.clearTimeout(timer)
     }
-  }, [currentStep, usernameValue, usernameError, registrationUser?.id])
+  }, [currentStep, normalizedUsername, usernameError, registrationUser?.id])
 
-  if (authLoading || (isAuthenticated && profileLoading)) {
-    return <div className="auth-loading" role="status">Sessiya tekshirilmoqda…</div>
+  useEffect(() => {
+    if (currentStep !== 'complete') return
+    const timer = window.setTimeout(() => {
+      const pendingRoom = sessionStorage.getItem('pendingRoom')
+      if (pendingRoom) {
+        navigate(`/join/${normalizeRoomCode(pendingRoom)}`, { replace: true })
+      } else {
+        navigate('/race', { replace: true })
+      }
+    }, 1100)
+    return () => window.clearTimeout(timer)
+  }, [currentStep, navigate])
+
+  if (authLoading || profileLoading) {
+    return <div className="auth-loading" role="status">Checking your session…</div>
   }
-  if (isAuthenticated && !registrationPending && !pending) return <Navigate to="/race" replace />
+  if (isAuthenticated && !needsOnboarding && currentStep !== 'complete') {
+    return <Navigate to="/race" replace />
+  }
 
   const sendCode = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (pending) return
     setError('')
-    const normalizedEmail = email.trim()
+    const normalizedEmail = email.trim().toLowerCase()
     if (!emailPattern.test(normalizedEmail)) {
       setError('Enter a valid email address.')
       return
     }
-
     setPending(true)
     try {
       await sendRegistrationOtp(normalizedEmail)
       setEmail(normalizedEmail)
       setOtp('')
+      savePendingRegistrationEmail(normalizedEmail)
       setStep('verification')
-      setResendCooldown(60)
+      setResendCooldown(RESEND_SECONDS)
     } catch (reason) {
       setError(authErrorMessage(reason, 'The verification code could not be sent. Please try again.'))
     } finally {
@@ -110,23 +144,18 @@ export function RegisterPage() {
     }
   }
 
-  const verifyCode = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+  const verifyCode = async (event?: React.FormEvent<HTMLFormElement>) => {
+    event?.preventDefault()
     if (pending) return
     setError('')
     if (!/^\d{6}$/.test(otp)) {
       setError('Enter the 6-digit code from your email.')
       return
     }
-
     setPending(true)
     try {
-      const verifiedUser = await verifyRegistrationOtp(email, otp)
-      if (verifiedUser.user_metadata.registration_pending !== true) {
-        navigate('/race', { replace: true })
-        return
-      }
-      setVerifiedUser(verifiedUser)
+      const verified = await verifyRegistrationOtp(email, otp)
+      setVerifiedUser(verified)
       setStep('username')
     } catch (reason) {
       setError(authErrorMessage(reason, 'That code could not be verified. Check it and try again.'))
@@ -142,7 +171,7 @@ export function RegisterPage() {
     try {
       await sendRegistrationOtp(email)
       setOtp('')
-      setResendCooldown(60)
+      setResendCooldown(RESEND_SECONDS)
     } catch (reason) {
       setError(authErrorMessage(reason, 'A new code could not be sent. Please try again.'))
     } finally {
@@ -150,37 +179,37 @@ export function RegisterPage() {
     }
   }
 
+  const changeEmail = () => {
+    clearPendingRegistration()
+    setError('')
+    setOtp('')
+    setStep('email')
+  }
+
   const complete = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (pending) return
     setError('')
     if (!registrationUser) {
-      setError('Your verified session is missing. Sign in again to finish registration.')
+      setError('Your verified session is missing. Request a new code and try again.')
       return
     }
     if (usernameError) {
       setError(usernameError)
       return
     }
-    if (password.length < 8) {
-      setError('Your password must be at least 8 characters.')
+    if (usernameStatus !== 'available') {
+      setError(usernameStatus === 'taken'
+        ? 'That username is already taken. Choose another.'
+        : 'Wait for the username check to finish.')
       return
     }
-
     setPending(true)
     try {
-      const available = await checkUsernameAvailability(usernameValue, registrationUser.id)
-      if (available === null) {
-        throw new Error('Username availability could not be checked. Check your connection and try again.')
-      }
-      if (!available) throw new Error('That username is already taken. Choose another.')
-      await finishRegistration(registrationUser, usernameValue, password)
-      const pendingRoom = sessionStorage.getItem('pendingRoom')
-      if (pendingRoom) {
-        navigate(`/join/${normalizeRoomCode(pendingRoom)}`, { replace: true })
-        return
-      }
-      navigate('/race', { replace: true })
+      await finishRegistration(registrationUser, normalizedUsername)
+      clearPendingRegistration()
+      await refreshProfile()
+      setStep('complete')
     } catch (reason) {
       setError(authErrorMessage(reason, 'Registration could not be completed. Please try again.'))
     } finally {
@@ -189,8 +218,8 @@ export function RegisterPage() {
   }
 
   const google = async () => {
-    setError('')
     if (pending) return
+    setError('')
     setGooglePending(true)
     setPending(true)
     try {
@@ -203,32 +232,46 @@ export function RegisterPage() {
     }
   }
 
+  const stepIndex = steps.findIndex(({ key }) => key === currentStep)
+
   return (
     <AuthLayout
-      title={currentStep === 'email' ? 'Join the grid' : currentStep === 'verification' ? 'Check your inbox' : 'Choose your racer name'}
-      subtitle={currentStep === 'email'
-        ? 'Start with your email. We’ll verify it before setting up your account.'
+      title={currentStep === 'email'
+        ? 'Create your TypeRace account'
         : currentStep === 'verification'
-          ? 'Enter the 6-digit code to verify your email and continue.'
-          : 'Your email is verified. Set a username and password to finish.'}
+          ? 'Verify your email'
+          : currentStep === 'username'
+            ? 'Choose your username'
+            : 'You’re on the grid'}
+      subtitle={currentStep === 'email'
+        ? 'Start your journey. Verify your email to continue.'
+        : currentStep === 'verification'
+          ? `We sent a 6-digit verification code to ${email}.`
+          : currentStep === 'username'
+            ? 'This is how other racers will recognize you.'
+            : 'Spectators are warming up. Taking you to the race…'}
     >
       {supabaseConfigError && <AuthError message={supabaseConfigError} />}
       {error && <AuthError message={error} />}
 
-      <div className="auth-step-indicator" aria-label={`Registration step ${currentStep === 'email' ? 1 : currentStep === 'verification' ? 2 : 3} of 3`}>
-        {(['email', 'verification', 'username'] as const).map((registrationStep, index) => (
-          <span
-            key={registrationStep}
-            className={index <= (currentStep === 'email' ? 0 : currentStep === 'verification' ? 1 : 2) ? 'active' : ''}
-          />
+      <ol className="auth-steps" aria-label="Registration progress">
+        {steps.map(({ key, label }, index) => (
+          <li
+            key={key}
+            className={index === stepIndex ? 'active' : index < stepIndex ? 'done' : ''}
+            aria-current={index === stepIndex ? 'step' : undefined}
+          >
+            <span className="auth-step-dot">{index < stepIndex ? <Check size={11} aria-hidden="true" /> : index + 1}</span>
+            <span>{label}</span>
+          </li>
         ))}
-      </div>
+      </ol>
 
       {currentStep === 'email' && (
         <>
-          <form className="auth-form" onSubmit={sendCode}>
+          <form className="auth-form" onSubmit={sendCode} noValidate>
             <label className="auth-field">
-              <span>Email</span>
+              <span>Email address</span>
               <input
                 type="email"
                 autoComplete="email"
@@ -237,7 +280,7 @@ export function RegisterPage() {
                 maxLength={254}
                 placeholder="you@example.com"
                 value={email}
-                onChange={(event) => setEmail(event.target.value)}
+                onChange={(event) => { setEmail(event.target.value); setError('') }}
               />
             </label>
             <button className="button button-primary auth-submit" type="submit" disabled={pending || !supabase}>
@@ -245,51 +288,42 @@ export function RegisterPage() {
             </button>
           </form>
           <div className="auth-divider"><span>OR</span></div>
-          <button className="button auth-google" type="button" onClick={google} disabled={pending || !supabase}>
+          <button className="button auth-google" type="button" onClick={() => void google()} disabled={pending || !supabase}>
             <GoogleMark /> {googlePending ? 'Connecting to Google…' : 'Continue with Google'}
           </button>
-          <p className="auth-switch">Already have an account? <Link to="/login">Sign in</Link></p>
+          <p className="auth-switch">Already have an account? <Link to="/login">Log in</Link></p>
         </>
       )}
 
       {currentStep === 'verification' && (
-        <form className="auth-form" onSubmit={verifyCode}>
-          <div className="auth-step-note">
-            <Mail size={17} aria-hidden="true" />
-            <span>We sent a code to <strong>{email}</strong></span>
-          </div>
-          <label className="auth-field">
-            <span>6-digit verification code</span>
-            <input
-              className="auth-otp-input"
-              type="text"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              autoFocus
-              aria-label="6-digit email verification code"
-              pattern="[0-9]{6}"
-              maxLength={6}
-              required
+        <form className="auth-form" onSubmit={(event) => void verifyCode(event)} noValidate>
+          <div className="auth-field">
+            <span>Verification code</span>
+            <OtpInput
               value={otp}
-              onChange={(event) => setOtp(event.target.value.replace(/\D/g, '').slice(0, 6))}
+              onChange={(next) => { setOtp(next); setError('') }}
+              disabled={pending}
+              autoFocus
+              label="Email verification code"
             />
-          </label>
+            <small>Enter the 6-digit code from your email. Pasting works too.</small>
+          </div>
           <button className="button button-primary auth-submit" type="submit" disabled={pending || otp.length !== 6 || !supabase}>
             {pending ? 'Verifying…' : 'Verify email'}
           </button>
           <div className="auth-inline-actions">
-            <button className="auth-text-button" type="button" onClick={() => { setError(''); setStep('email') }} disabled={pending}>
+            <button className="auth-text-button" type="button" onClick={changeEmail} disabled={pending}>
               <ArrowLeft size={14} /> Change email
             </button>
-            <button className="auth-text-button" type="button" onClick={resendCode} disabled={pending || resendCooldown > 0 || !supabase}>
-              {pending ? 'Sending…' : resendCooldown > 0 ? `Resend in ${resendCooldown}s` : 'Resend code'}
+            <button className="auth-text-button" type="button" onClick={() => void resendCode()} disabled={pending || resendCooldown > 0 || !supabase}>
+              {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : 'Resend code'}
             </button>
           </div>
         </form>
       )}
 
       {currentStep === 'username' && (
-        <form className="auth-form" onSubmit={complete}>
+        <form className="auth-form" onSubmit={(event) => void complete(event)} noValidate>
           <label className="auth-field">
             <span>Username</span>
             <input
@@ -299,58 +333,50 @@ export function RegisterPage() {
               required
               minLength={3}
               maxLength={20}
-              pattern="[a-z0-9_]{3,20}"
-              title="Use 3–20 lowercase letters, numbers, or underscores."
               spellCheck={false}
+              placeholder="speed_demon"
               value={username}
-              onChange={(event) => setUsername(event.target.value.toLowerCase())}
+              onChange={(event) => { setUsername(normalizeUsername(event.target.value)); setError('') }}
               aria-describedby="username-guidance"
             />
-            <small id="username-guidance">3–20 characters. Letters, numbers, and underscores.</small>
-            {usernameValue && !usernameError && (
+            <small id="username-guidance">3–20 characters. Lowercase letters, numbers, and underscores.</small>
+            {normalizedUsername && (
               <small
-                className={`auth-availability ${usernameAvailability?.username === usernameValue ? usernameAvailability.status : ''}`}
+                className={`auth-availability ${usernameError ? 'invalid' : usernameStatus ?? ''}`}
                 role="status"
+                aria-live="polite"
               >
-                {usernameAvailability?.username !== usernameValue
-                  ? 'Availability is checked as you type.'
-                  : usernameAvailability.status === 'checking'
-                    ? 'Checking…'
-                    : usernameAvailability.status === 'available'
-                      ? 'Username available'
-                      : usernameAvailability.status === 'taken'
-                        ? 'Username already taken'
-                        : 'Couldn’t check availability. Try again before continuing.'}
+                {usernameError
+                  ? `Invalid username — ${usernameError}`
+                  : usernameStatus === 'checking'
+                    ? 'Checking availability…'
+                    : usernameStatus === 'available'
+                      ? 'Available'
+                      : usernameStatus === 'taken'
+                        ? 'Already taken'
+                        : 'Availability could not be checked. Try a different name.'}
               </small>
             )}
           </label>
-          <label className="auth-field">
-            <span>Password</span>
-            <span className="auth-password-wrap">
-              <input
-                type={showPassword ? 'text' : 'password'}
-                autoComplete="new-password"
-                required
-                minLength={8}
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-              />
-              <button
-                type="button"
-                className="auth-password-toggle"
-                onClick={() => setShowPassword((current) => !current)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-              >
-                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
-              </button>
-            </span>
-            <small>At least 8 characters. Use this password for future sign-ins.</small>
-          </label>
-          <button className="button button-primary auth-submit" type="submit" disabled={pending || !supabase}>
-            {pending ? 'Finishing setup…' : 'Finish and enter Race'}
+          <button
+            className="button button-primary auth-submit"
+            type="submit"
+            disabled={pending || !supabase || Boolean(usernameError) || usernameStatus !== 'available'}
+          >
+            {pending ? 'Saving your profile…' : 'Continue'}
           </button>
         </form>
       )}
+
+      {currentStep === 'complete' && (
+        <div className="auth-complete" role="status" aria-live="polite">
+          <span className="auth-complete-icon"><Check size={24} aria-hidden="true" /></span>
+          <p>Your account is ready. See you on the track.</p>
+          <span className="auth-spinner" aria-hidden="true" />
+          <span className="auth-footnote"><Flag size={11} /> ENTERING RACE</span>
+        </div>
+      )}
+
       {!supabase && <p className="auth-config-note">Configure Supabase in <code>.env</code> to enable registration.</p>}
     </AuthLayout>
   )

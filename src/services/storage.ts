@@ -1,4 +1,4 @@
-import { DEFAULT_PROFILE } from '../types/game'
+import { DEFAULT_PROFILE, FRAMES } from '../types/game'
 import type { MatchRecord, Profile } from '../types/game'
 
 const STORAGE_KEY = 'tr'
@@ -45,6 +45,33 @@ function numberMap(value: unknown, fallback: Record<string, number>): Record<str
 
 export function normalizeProfile(value: unknown, fallback = makeDefaultProfile()): Profile {
   if (!isRecord(value)) return fallback
+  const bench = { ...numberMap(value.bench, fallback.bench) }
+  const hasNewFrameProgress = [20, 40, 60, 80, 105].some((benchmark) =>
+    Object.prototype.hasOwnProperty.call(bench, benchmark),
+  )
+  if (!hasNewFrameProgress) {
+    const legacyBenchmarks = [30, 50, 70, 100]
+    legacyBenchmarks.forEach((benchmark, index) => {
+      const progress = bench[benchmark]
+      if (typeof progress === 'number') {
+        const newBenchmark = FRAMES[index + 1].benchmark
+        bench[newBenchmark] = Math.max(bench[newBenchmark] ?? 0, progress)
+      }
+    })
+  }
+
+  const highestUnlockedFrame = FRAMES.reduce((highest, frame, index) =>
+    index > 0 && (bench[frame.benchmark] ?? 0) >= 3 ? index : highest, 0)
+  const requestedFrame = typeof value.selectedFrame === 'number'
+    && Number.isInteger(value.selectedFrame)
+    && value.selectedFrame >= 0
+    && value.selectedFrame < FRAMES.length
+    ? value.selectedFrame
+    : highestUnlockedFrame
+  const selectedFrame = requestedFrame === 0
+    || (bench[FRAMES[requestedFrame].benchmark] ?? 0) >= 3
+    ? requestedFrame
+    : highestUnlockedFrame
   const friends = Array.isArray(value.fr)
     ? value.fr.filter((friend): friend is Profile['fr'][number] => isRecord(friend)
       && typeof friend.n === 'string'
@@ -67,7 +94,8 @@ export function normalizeProfile(value: unknown, fallback = makeDefaultProfile()
       : fallback.maxStreak,
     rating: typeof value.rating === 'number' && Number.isFinite(value.rating) ? value.rating : fallback.rating,
     hist: Array.isArray(value.hist) ? value.hist.filter(isMatchRecord) : fallback.hist,
-    bench: numberMap(value.bench, fallback.bench),
+    bench,
+    selectedFrame,
     perfect: typeof value.perfect === 'boolean' ? value.perfect : fallback.perfect,
     beat: numberMap(value.beat, fallback.beat),
     img: typeof value.img === 'string' ? value.img : fallback.img,

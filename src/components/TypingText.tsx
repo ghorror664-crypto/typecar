@@ -5,16 +5,19 @@ export function TypingText({
   statuses,
   cursor,
   race = false,
+  scrollWithCursor = true,
 }: {
   text: string
   statuses: number[]
   cursor: number
   race?: boolean
+  scrollWithCursor?: boolean
 }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const cursorRef = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
+    if (!scrollWithCursor) return
     const container = containerRef.current
     const current = cursorRef.current
     if (!container || !current) return
@@ -22,12 +25,14 @@ export function TypingText({
     if (top < container.scrollTop || top > container.scrollTop + container.clientHeight - 60) {
       container.scrollTo({ top: Math.max(0, top - 48), behavior: 'smooth' })
     }
-  }, [cursor])
+  }, [cursor, scrollWithCursor])
 
   return (
     <div
       ref={containerRef}
-      className={`typing-text ${race ? 'typing-race' : ''}`}
+      className={`typing-text ${race ? 'typing-race' : ''} ${
+        scrollWithCursor ? '' : 'typing-static'
+      }`}
       tabIndex={0}
       aria-label="Typing passage. Type the displayed text to begin."
       onClick={(event) => event.currentTarget.focus()}

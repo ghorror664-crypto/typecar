@@ -139,7 +139,8 @@ export function RaceTrack({ players }: { players: RacePlayer[] }) {
                 name={player.me ? 'You' : player.n}
                 frame={player.me ? player.frame : 0}
                 me={player.me}
-                size={34}
+                image={player.avatarUrl ?? undefined}
+                size={56}
               />
               <span>{player.me ? 'You' : player.n}</span>
             </span>

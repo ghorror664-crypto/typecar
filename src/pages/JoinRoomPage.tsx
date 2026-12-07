@@ -3,26 +3,20 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AuthError } from '../components/AuthError'
 import { AuthLayout } from '../components/AuthLayout'
 import { useAuth } from '../context/useAuth'
-import { supabase } from '../lib/supabase'
-import { authErrorMessage, joinAsGuest, joinRoomByCode, normalizeRoomCode, validateGuestUsername } from '../services/authService'
+import { authErrorMessage, joinRoomByCode, normalizeRoomCode } from '../services/authService'
 
 export function JoinRoomPage() {
   const { code: routeCode = '' } = useParams()
   const code = normalizeRoomCode(routeCode)
   const validCode = /^[A-Z0-9]{5}$/.test(code)
   const navigate = useNavigate()
-  const { user, isAuthenticated, loading: authLoading } = useAuth()
-  const [username, setUsername] = useState('')
+  const { user, loading: authLoading, isGuest, signOut } = useAuth()
   const [error, setError] = useState('')
-  const [roomJoinError, setRoomJoinError] = useState(false)
   const [pending, setPending] = useState(false)
-  const [attemptedUsername, setAttemptedUsername] = useState(false)
   const autoJoinUser = useRef<string | null>(null)
-  const [guestFlowActive, setGuestFlowActive] = useState(false)
-  const usernameError = username ? validateGuestUsername(username) : null
 
   useEffect(() => {
-    if (!validCode || authLoading || !isAuthenticated || guestFlowActive || !user) return
+    if (!validCode || authLoading || !user || isGuest) return
     if (autoJoinUser.current === user.id) return
     autoJoinUser.current = user.id
     setPending(true)
@@ -33,43 +27,21 @@ export function JoinRoomPage() {
       }
       navigate(`/race?room=${joinedCode}`, { replace: true })
     }).catch((reason: unknown) => {
-      setError(authErrorMessage(reason, 'Could not join this room. Please try again.'))
-      setRoomJoinError(true)
+      const message = authErrorMessage(reason, 'Could not join this room. Please try again.')
+      console.error('Online race invite could not be joined:', reason)
+      setError(message)
     }).finally(() => {
       setPending(false)
     })
-  }, [authLoading, code, guestFlowActive, isAuthenticated, navigate, user, validCode])
+  }, [authLoading, code, isGuest, navigate, user, validCode])
 
-  const joinAsGuestSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    setAttemptedUsername(true)
-    setError('')
-    if (usernameError) {
-      setError(usernameError)
-      return
-    }
-    if (pending || !supabase) return
-
-    setGuestFlowActive(true)
-    setPending(true)
+  const switchToAccount = async () => {
+    sessionStorage.setItem('pendingRoom', code)
     try {
-      await joinAsGuest(username)
-      let joinedCode: string
-      try {
-        joinedCode = await joinRoomByCode(code)
-      } catch (reason) {
-        setError(authErrorMessage(reason, 'Could not join this room. Please try again.'))
-        setRoomJoinError(true)
-        return
-      }
-      if (sessionStorage.getItem('pendingRoom')?.toUpperCase() === joinedCode) {
-        sessionStorage.removeItem('pendingRoom')
-      }
-      navigate(`/race?room=${joinedCode}`, { replace: true })
+      await signOut()
+      navigate('/login', { replace: true })
     } catch (reason) {
-      setError(authErrorMessage(reason, 'Could not join this room. Please try again.'))
-    } finally {
-      setPending(false)
+      setError(authErrorMessage(reason, 'Could not switch accounts. Please try again.'))
     }
   }
 
@@ -77,7 +49,7 @@ export function JoinRoomPage() {
     return (
       <AuthLayout title="Invalid room code" subtitle="This invite link is not valid.">
         <AuthError message="Invalid room code" />
-        <Link className="button button-primary auth-submit auth-home-link" to="/race">Back to home</Link>
+        <Link className="button button-primary auth-submit auth-home-link" to="/race">Back to race</Link>
       </AuthLayout>
     )
   }
@@ -85,68 +57,41 @@ export function JoinRoomPage() {
   if (authLoading || pending) {
     return (
       <AuthLayout title="Joining the race" subtitle={`Room ${code}`}>
-        <p className="auth-loading" role="status">{pending ? 'Connecting to the room…' : 'Restoring your session…'}</p>
+        <p className="auth-loading" role="status">{pending ? 'Connecting to the online room…' : 'Restoring your session…'}</p>
         {error && <AuthError message={error} />}
-        {error && <Link className="button button-primary auth-submit auth-home-link" to="/race">Back to home</Link>}
       </AuthLayout>
     )
   }
 
-  if (roomJoinError) {
+  if (error) {
     return (
       <AuthLayout title="Could not join room" subtitle={`Room ${code}`}>
         <AuthError message={error} />
-        <Link className="button button-primary auth-submit auth-home-link" to="/race">Back to home</Link>
-      </AuthLayout>
-    )
-  }
-
-  if (error && isAuthenticated && !guestFlowActive) {
-    return (
-      <AuthLayout title="Could not join room" subtitle={`Room ${code}`}>
-        <AuthError message={error} />
-        <Link className="button button-primary auth-submit auth-home-link" to="/race">Back to home</Link>
+        <Link className="button button-primary auth-submit auth-home-link" to="/race">Back to race</Link>
       </AuthLayout>
     )
   }
 
   return (
-    <AuthLayout title="You're invited to race" subtitle="Join this room with just a username.">
+    <AuthLayout title="You're invited to race" subtitle={`Join online room ${code} with your account.`}>
       <div className="guest-room-code" aria-label={`Room code ${code}`}>{code}</div>
-      {error && <AuthError message={error} />}
-      <form className="auth-form" onSubmit={joinAsGuestSubmit}>
-        <label className="auth-field">
-          <span>Choose a username</span>
-          <input
-            type="text"
-            autoComplete="nickname"
-            autoFocus
-            required
-            minLength={3}
-            maxLength={16}
-            pattern="[a-z0-9_]{3,16}"
-            spellCheck={false}
-            value={username}
-            onChange={(event) => {
-              setUsername(event.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 16))
-              if (error) setError('')
-            }}
-            aria-describedby="guest-username-validation"
-          />
-          <small id="guest-username-validation" className={attemptedUsername && usernameError ? 'guest-validation-error' : ''}>
-            {usernameError ?? '3–16 characters: lowercase letters, numbers, and underscores.'}
-          </small>
-        </label>
-        <button className="button button-primary auth-submit" type="submit" disabled={pending || !supabase}>
-          {pending ? 'Joining…' : 'Join as guest'}
-        </button>
-      </form>
-      {!supabase && <AuthError message="Guest rooms are unavailable until Supabase is configured." />}
-      <p className="auth-switch">
-        <Link to="/login" onClick={() => sessionStorage.setItem('pendingRoom', code)}>I already have an account</Link>
-        <span aria-hidden="true"> · </span>
-        <Link to="/register" onClick={() => sessionStorage.setItem('pendingRoom', code)}>Create an account</Link>
-      </p>
+      {isGuest ? (
+        <>
+          <AuthError message="Guest sessions cannot join online races. Switch to a registered account to continue." />
+          <button className="button button-primary auth-submit" type="button" onClick={() => void switchToAccount()}>
+            Switch to account
+          </button>
+        </>
+      ) : (
+        <p className="auth-loading">Sign in or create an account to join this online race.</p>
+      )}
+      {!isGuest && (
+        <p className="auth-switch">
+          <Link to="/login" onClick={() => sessionStorage.setItem('pendingRoom', code)}>Sign in</Link>
+          <span aria-hidden="true"> · </span>
+          <Link to="/register" onClick={() => sessionStorage.setItem('pendingRoom', code)}>Create an account</Link>
+        </p>
+      )}
     </AuthLayout>
   )
 }

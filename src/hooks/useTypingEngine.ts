@@ -13,6 +13,14 @@ export interface TypingSnapshot {
   started: boolean
 }
 
+export interface TypingRestoreState {
+  cursor: number
+  statuses: number[]
+  keystrokes: number
+  correctKeystrokes: number
+  startedAt: number
+}
+
 interface EngineState {
   cursor: number
   statuses: number[]
@@ -181,5 +189,27 @@ export function useTypingEngine(
     setNow(Date.now())
   }, [text])
 
-  return { ...snapshot, reset }
+  const restore = useCallback((resume: TypingRestoreState) => {
+    const cursor = Math.max(0, Math.min(text.length, Math.trunc(resume.cursor)))
+    const statuses = resume.statuses.slice(0, cursor).map((status) =>
+      status === 1 || status === 2 ? status : 0,
+    )
+    const restoredData: EngineState = {
+      cursor,
+      statuses,
+      keystrokes: Math.max(0, Math.trunc(resume.keystrokes)),
+      correctKeystrokes: Math.max(0, Math.trunc(resume.correctKeystrokes)),
+      startedAt: resume.startedAt > 0 ? resume.startedAt : null,
+    }
+    setStored({
+      text,
+      data: restoredData,
+    })
+    setNow(Date.now())
+    if (cursor === text.length && statuses.every((status) => status === 1)) {
+      callbacks.current.onComplete?.(makeSnapshot(restoredData, Date.now()))
+    }
+  }, [text])
+
+  return { ...snapshot, reset, restore }
 }
