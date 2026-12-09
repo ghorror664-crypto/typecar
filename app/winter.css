@@ -1,0 +1,146 @@
+/* TypeCar / Winter Night surfaces. */
+.winter-edition{
+ --bg:#0b1422;--panel:#142338;--ink:#eff6ff;--muted:#b7c8dc;--line:#354b63;--gold:#ffca71;
+ --profile-avatar-bg:#294359;--profile-avatar-ink:#e4f2fc;
+ --ice:#c0e9ff;--ice-dim:#7aaac8;--night:#091323;
+ background:radial-gradient(ellipse 80% 460px at 50% -85px,#203c58 0,#152942 41%,transparent 92%),var(--bg);
+}
+.winter-edition .site-header{min-height:74px;gap:16px}
+.winter-edition .wordmark{gap:7px}.winter-edition .wordmark svg{color:var(--ice)}
+.winter-wordmark-tag{margin-left:2px;border-radius:99px;border:1px solid #739ab05c;background:#303f51a8;color:#d1eaff;font-size:.62rem;font-weight:800;letter-spacing:.075em;padding:4px 7px}
+.winter-edition .site-header nav{gap:3px;padding:4px;border:1px solid #56779465;border-radius:24px;background:#122336dc;backdrop-filter:blur(12px);box-shadow:inset 0 1px #bddcfa12,0 6px 23px #060c192e}
+.winter-edition .site-header nav a{padding:7px 13px;min-height:36px;display:flex;align-items:center;border-radius:20px;color:#ccd9e8}
+.winter-edition .site-header nav a[aria-current="page"]{background:#bfe8ff;color:#122636;font-weight:850}
+.winter-edition .site-header nav a:hover:not([aria-current="page"]){background:#526e8b42;color:white}
+.winter-edition :is(a,button,input,textarea,summary):focus-visible{outline:2px solid #d4f2ff;outline-offset:3px}
+.winter-home{padding-bottom:21px}
+.winter-home .winter-hero{
+ min-height:clamp(450px,42vw,580px);margin-top:7px;border-radius:24px;border-color:#749ab579;background-color:#142941;
+ background-image:url('/scene/winter-night.webp'),url('/scene/toshkent.svg');background-position:58% 52%;
+ box-shadow:0 18px 47px #0308138c,inset 0 1px #e2f7ff26;
+}
+.winter-home .winter-hero::before{background:linear-gradient(90deg,#071120f8 0%,#0a1725d6 25%,#0b18274c 60%,#06112000 82%),linear-gradient(0deg,#050d18aa,transparent 31%)}
+.winter-home .winter-hero-copy{padding:clamp(23px,5vw,67px);position:relative;z-index:1;max-width:680px}
+.winter-season{display:inline-flex;align-items:center;gap:8px;border:1px solid #95c5e166;border-radius:99px;background:#142a3eda;padding:7px 10px;color:#ebf7ff;font-size:.73rem;font-weight:850;letter-spacing:.09em;margin:0 0 20px}
+.winter-season svg{color:#c3eaff}
+.winter-season-city{padding-left:9px;border-left:1px solid #8eb5d275;color:#c3d9e9;letter-spacing:0;font-weight:650}
+.winter-home .hero-copy h1{max-width:9ch;font-size:clamp(3.5rem,7.5vw,6.75rem);letter-spacing:-.085em;margin-bottom:15px;text-wrap:nowrap}
+.winter-home .hero-copy h1 em{color:#cbeeff}
+.winter-summary{max-width:340px;color:#e2edf9;line-height:1.48;font-size:clamp(.95rem,1.45vw,1.08rem);margin:0}
+.winter-home .hero-actions{margin-top:22px}
+.winter-home .hero-actions a{min-height:47px;gap:8px;padding:9px 14px;border-radius:18px;transition:background .18s,color .18s,transform .22s cubic-bezier(.22,.9,.3,1.4)}
+.winter-home .hero-actions a:active{transform:scale(.96)}
+.winter-home .hero-actions .outline-button{background:#14283dc9;backdrop-filter:blur(9px);border:1px solid #7fabc080}
+.winter-home .hero-actions .outline-button:hover{background:#24445e}
+.winter-track-tag{position:absolute;bottom:18px;right:18px;display:flex;align-items:center;gap:8px;border:1px solid #a6d4f64e;padding:7px 10px;border-radius:7px;background:#0c2032c4;color:#daedfc;font:.65rem/1.25 ui-monospace,monospace;letter-spacing:.09em}
+.winter-track-tag i{width:13px;height:1px;background:#ffca71}
+.winter-garage{margin-top:17px}
+.winter-garage-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 2px;margin:0 0 9px}
+.winter-garage-heading h2{margin:0;color:#eef6ff;font-size:clamp(1.15rem,2.3vw,1.55rem);letter-spacing:-.03em}
+.winter-garage-heading>span{color:#a7bfd2;font-size:.68rem;letter-spacing:.13em;font-weight:750}
+.winter-bento{display:grid;grid-template-columns:1.15fr 1.15fr .95fr;gap:11px}
+.winter-tile{isolation:isolate;position:relative;min-width:0;min-height:166px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;text-decoration:none;color:inherit;border:1px solid #5677937d;border-radius:20px;padding:13px;background:#152941;box-shadow:inset 0 1px #e9f7ff1a;transition:border-color .2s,transform .24s cubic-bezier(.22,.9,.3,1.4),background .2s}
+.winter-tile-test{background:linear-gradient(155deg,#25455e,#111f35 68%)}
+.winter-tile-room{background:linear-gradient(155deg,#403a3a,#1b222c 70%);border-color:#bc976c66}
+.winter-tile-league{background:linear-gradient(140deg,#25394e,#16243a 70%);overflow:visible}
+a.winter-tile:hover{transform:translateY(-3px);border-color:#a1cce4}
+a.winter-tile:active{transform:scale(.98)}
+.winter-tile img{position:absolute;z-index:-1;right:-1%;bottom:19px;width:63%;height:auto;filter:drop-shadow(0 8px 4px #030a11);opacity:.83}
+.winter-tile-room img{filter:sepia(.33) hue-rotate(330deg) saturate(1.55) drop-shadow(0 8px 4px #030a11)}
+.winter-tile::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#10233880,transparent 76%),linear-gradient(0deg,#0c172874,transparent 43%)}
+.winter-tile-room::after{background:linear-gradient(90deg,#2a2528ad,transparent 76%),linear-gradient(0deg,#171a2470,transparent 43%)}
+.winter-tile-icon{display:grid;place-items:center;width:32px;height:32px;border:1px solid #a3d5e557;border-radius:11px;background:#8bc6ec20;color:#d9f3ff;margin-bottom:7px}
+.winter-tile-room .winter-tile-icon{background:#ffcc7d23;border-color:#ffcf8064;color:#ffda9e}
+.winter-tile-label{font-size:.63rem;font-weight:850;letter-spacing:.10em;color:#b3d6e9;margin-bottom:1px}
+.winter-tile-room .winter-tile-label{color:#ffd6a0}
+.winter-tile h3{font-size:clamp(1.25rem,2.7vw,2rem);margin:0;line-height:1.02;letter-spacing:-.05em}
+.winter-tile p{font-size:.82rem;color:#d3e1ec;margin:6px 0 0;line-height:1.3;max-width:15ch}
+.winter-tile-action{font-size:.73rem;font-weight:800;color:#d5eeff;align-self:flex-start;border-radius:999px;padding:6px 9px;background:#142638e8;border:1px solid #80adc080;margin-top:10px}
+.winter-tile-room .winter-tile-action{background:#322725ed;border-color:#e0b27775;color:#ffe1ae}
+.winter-tile-medals{position:absolute;right:9px;top:12px;display:flex;align-items:center;gap:0;pointer-events:none;z-index:-1}
+.winter-tile-medals>span+span{margin-left:-13px}
+.winter-tile-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.winter-tile-links a{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:4px 9px;background:#b6dfff1c;border:1px solid #adcce252;border-radius:12px;font-size:.77rem;font-weight:750;text-decoration:none;color:#ecf7ff}
+.winter-tile-links a svg{width:15px;height:15px}
+.winter-tile-links a:hover{background:#809ec365}
+.winter-edition :is(.grand-test .test-track,.rm-lobby-banner,.rm-landing-visual,.rm-track-panel){border-color:#62859b83}
+.winter-edition .grand-test .test-track{background-image:linear-gradient(0deg,#06111cc2,#11243e43 95%),url('/scene/winter-panorama.webp'),url('/scene/toshkent.svg');background-position:center 47%}
+.winter-edition .rm-lobby-banner{background-image:linear-gradient(90deg,#0b1928ec,#101e2d4f),url('/scene/winter-panorama.webp'),url('/scene/toshkent.svg');background-size:cover;background-position:center 52%}
+.winter-edition :is(.garage-hero,.timing-hero){border-color:#62859b85}
+.winter-edition .grand-test .test-metrics{border-color:#7193b177}
+@media(max-width:865px){
+ .winter-bento{grid-template-columns:1fr 1fr}
+ .winter-tile-league{grid-column:1/-1;min-height:123px}
+ .winter-tile-medals{top:14px;right:17px}
+}
+@media(max-width:560px){
+ .winter-edition .site-header{min-height:60px;padding:8px 11px;gap:7px}
+ .winter-edition .wordmark{gap:4px;font-size:.99rem}
+ .winter-edition .wordmark svg{width:24px}
+ .winter-wordmark-tag{display:none}
+ .winter-edition .site-header nav{gap:1px;padding:2px}
+ .winter-edition .site-header nav a{padding:5px 7px;min-height:35px;font-size:.76rem}
+ .winter-home{padding-inline:11px}
+ .winter-home .winter-hero{min-height:398px;align-items:flex-end;margin-top:3px;border-radius:21px;background-position:68% 43%}
+ .winter-home .winter-hero::before{background:linear-gradient(0deg,#070f1afb 3%,#081422ee 25%,#0a182bd6 40%,#0a182b23 71%,#0813213b),linear-gradient(90deg,#08132046,transparent 75%)}
+ .winter-home .winter-hero-copy{padding:0 13px 20px;max-width:100%}
+ .winter-home .hero-copy h1{font-size:clamp(2.48rem,11vw,3.75rem);margin:0 0 9px;letter-spacing:-.065em}
+ .winter-season{margin-bottom:10px;padding:5px 8px;font-size:.64rem}
+ .winter-summary{font-size:.89rem;max-width:29ch}
+ .winter-home .hero-actions{gap:6px;margin-top:11px}
+ .winter-home .hero-actions a{font-size:.78rem;gap:4px;min-height:42px;padding:7px 9px;border-radius:14px}
+ .winter-home .hero-actions svg{width:14px;height:14px}
+ .winter-track-tag{display:none}
+ .winter-bento{gap:7px}
+ .winter-tile{padding:10px 8px;min-height:145px;border-radius:14px}
+ .winter-tile-icon{width:28px;height:28px;margin-bottom:4px;border-radius:9px}
+ .winter-tile p{font-size:.74rem;max-width:13ch}
+ .winter-tile-action{padding:5px 6px;font-size:.66rem;line-height:1.15;max-width:100%}
+ .winter-tile img{bottom:38px;width:67%;right:-10%;opacity:.63}
+ .winter-tile-league{min-height:115px;overflow:hidden;padding-inline:10px}
+ .winter-garage{margin-top:13px}
+}
+@media(prefers-reduced-motion:reduce){.winter-tile,.winter-home .hero-actions a{transition:none!important}.winter-tile:hover,.winter-home .hero-actions a:active{transform:none}}
+@media(prefers-reduced-transparency:reduce){.winter-edition .site-header nav,.winter-home .hero-actions .outline-button{backdrop-filter:none;background:#14283d}}
+.winter-edition .rm-shell{--rm-card:linear-gradient(145deg,#1a3047,#101d2c 76%);--rm-line:#425e77;--rm-gold:#ffcc79}
+.winter-edition .rm-entry-art::before{background:linear-gradient(90deg,#081521ee,#10253968 63%,#091722ad),linear-gradient(0deg,#09111de4,transparent 60%),url('/scene/winter-night.webp') center 54%/cover no-repeat}
+.winter-edition .rm-lobby::before{background:linear-gradient(90deg,#0b1829f2 10%,#0b182981),linear-gradient(0deg,#0d1727 8%,transparent 61%),url('/scene/winter-panorama.webp') center 54%/cover no-repeat,url('/scene/toshkent.svg') center/cover no-repeat}
+.winter-edition .rm-lobby-banner{background:none}
+.winter-edition .rm-lane{background-image:linear-gradient(180deg,#15263bd9 0 20%,#14263a84 55%,#131e2cec 90%),url('/scene/winter-panorama.webp'),url('/scene/toshkent.svg');background-size:cover;background-position:center 54%}
+.winter-edition .timing-mast{border-color:#749bb17d;background:linear-gradient(90deg,#091522f0 16%,#101e2bc7 57%,#131d2c64),url('/scene/winter-panorama.webp') center 55%/cover no-repeat,url('/scene/toshkent.svg') center/cover no-repeat}
+.winter-edition .rm-entry-tabs,.winter-edition .mode-segment{border-color:#57758f;border-radius:15px}
+.winter-edition .rm-entry-tabs button,.winter-edition .mode-segment button{border-radius:11px}
+.winter-edition .rm-entry-tabs button[aria-pressed=true],.winter-edition .mode-segment button[aria-pressed=true]{background:#c1e7f9;color:#142943}
+@media(max-width:560px){
+ .winter-home .winter-hero{background-image:url('/scene/winter-mobile.webp');background-position:center top;background-size:100% auto;background-repeat:no-repeat}
+ .winter-home .winter-hero::before{background:linear-gradient(0deg,#091423 0%,#091423f7 23%,#091423e9 33%,#09142312 71%),linear-gradient(90deg,#08132031,transparent 75%)}
+}
+.sector-meter{margin:4px 0 9px;display:grid;grid-template-columns:minmax(0,1fr) 3.3em;gap:9px;align-items:center;color:#c7e7f8;font:750 .67rem/1 ui-monospace,monospace;font-variant-numeric:tabular-nums;text-align:right}
+.sector-bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
+.sector-bars i,.sector-bars b{display:block;height:4px;border-radius:10px}
+.sector-bars i{background:#355370;overflow:hidden}
+.sector-bars b{background:linear-gradient(90deg,#9bdef7,#d9f4ff);transition:width 120ms linear}
+@media(max-width:620px){.keyboard-open .sector-meter,.rm-shell[data-keyboard="true"] .sector-meter{display:none}}
+@media(prefers-reduced-motion:reduce){.sector-bars b{transition:none}}
+
+/* Navigation and account identity have separate targets even on compact phones. */
+.winter-edition .site-header{--corner-avatar:64px;display:grid;grid-template-columns:minmax(0,1fr) auto var(--corner-avatar);align-items:center;padding-block:10px}
+.winter-edition .site-header .wordmark{justify-self:start}
+.profile-corner{
+ display:grid;place-items:center;width:var(--corner-avatar);height:var(--corner-avatar);border-radius:50%;
+ justify-self:end;text-decoration:none;isolation:isolate;position:relative;
+}
+.profile-corner-plain{display:grid;place-items:center;width:calc(var(--corner-avatar) * .8);height:calc(var(--corner-avatar) * .8);border-radius:50%;overflow:hidden;background:var(--profile-avatar-bg,#294359);color:var(--profile-avatar-ink,#e4f2fc);font-size:1rem;font-weight:800}
+.profile-corner-plain svg{width:calc(var(--corner-avatar) * .37);height:calc(var(--corner-avatar) * .37)}
+.profile-corner .pilot-medal-svg{width:var(--corner-avatar);height:var(--corner-avatar)}
+.profile-corner:hover .profile-corner-plain{background:#35536b}
+@media(max-width:560px){
+ .winter-edition .site-header{--corner-avatar:54px;gap:6px;min-height:59px;padding-block:6px}
+ .winter-edition .site-header nav a{min-height:37px}
+}
+@media(max-width:340px){
+ .winter-edition .site-header{padding-inline:8px;gap:4px}
+ .winter-edition .site-header nav a{padding-inline:5px}
+ .winter-edition .site-header .wordmark{font-size:.9rem}
+ .winter-edition .site-header .wordmark svg{width:19px}
+}

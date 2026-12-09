@@ -1,0 +1,61 @@
+<!doctype html><html lang="uz"><meta charset="utf-8"><title>TypeCar local 100-client load QA</title>
+<meta name="viewport" content="width=device-width">
+<button id="run">100 pilot sinovini boshlash</button><pre id="out" aria-live="polite">Mahalliy sinov. Ommaviy saytga so‘rov yuborilmaydi.</pre>
+<script type="module">
+const btn=document.querySelector('#run'),out=document.querySelector('#out');
+btn.onclick=async()=>{
+ btn.disabled=true;
+ const marks={};const links=[];
+ const say=s=>out.textContent+='\n'+s;
+ const check=(b,m)=>{if(!b)throw Error(m)};
+ const origin=location.origin;
+ async function call(action,data={},gate){
+  const t=performance.now();
+  const response=action==='get'?await fetch(origin+'/api/race?'+new URLSearchParams(data),{cache:'no-store'}):
+   await fetch(origin+'/api/race',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...data})});
+  const body=await response.json();
+  (marks[gate??action]??=[]).push(performance.now()-t);
+  if(!response.ok)throw Error(action+': '+response.status+' '+body.error);
+  return body;
+ }
+ async function pool(list,size,fn){
+  const results=[];
+  for(let i=0;i<list.length;i+=size)results.push(...await Promise.all(list.slice(i,i+size).map(fn)));
+  return results;
+ }
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+ const start=performance.now();
+ try{
+  const h=await call('create',{name:'Local QA 1',limit:15});
+  const code=h.room.code;
+  links.push({id:h.id,key:h.key,code});
+  const members=await pool(Array.from({length:99},(_,i)=>i+2),25,
+   async i=>{const j=await call('join',{code,name:'Local QA '+i,limit:1});const x={id:j.id,key:j.key,code};links.push(x);return x});
+  const pilots=[links[0],...members];
+  check(new Set(pilots.map(p=>p.id)).size===100,'Distinct pilot count mismatch');
+  const {room}=await call('start',{...links[0],limit:15});
+  check(room.participantCount===100&&room.phase==='countdown','Common start mismatch');
+  say('100 pilot qabul qilindi. Umumiy start: '+room.participantCount);
+  await sleep(Math.max(0,room.start-room.now)+130);
+  const late=await call('join',{code,name:'Local QA late',limit:1});
+  links.push({id:late.id,key:late.key,code});
+  check(late.room.myPlayer.spectator&&late.room.count===101,'Late pilot was not a spectator');
+  await pool(pilots,25,p=>call('type',{...p,round:room.round,value:room.passage.slice(0,5+pilots.indexOf(p)%21),compact:true},'progress'));
+  const tables=await pool(pilots,25,p=>call('get',{code,id:p.id,limit:10},'live board'));
+  check(tables.every(t=>t.count===101&&t.participantCount===100&&t.myPlayer?.rank&&t.players.length===10),'A live table was incorrect');
+  check(new Set(tables.map(t=>t.myPlayer.rank)).size===100,'Rank collision');
+  const splits=await Promise.all([0,25,50,75,100].map(offset=>call('get',{code,id:links[0].id,limit:25,offset},'pages')));
+  check(new Set(splits.flatMap(p=>p.players.map(x=>x.id))).size===101,'Full table lost pilots');
+  say('101 faol pilot: alohida sahifalangan jonli jadval va shaxsiy o‘rin tekshirildi.');
+  await pool(pilots,25,p=>call('type',{...p,round:room.round,value:room.passage,compact:true},'finish'));
+  const after=await call('get',{code,id:links[0].id,limit:25});
+  check(after.phase==='results'&&after.players.every(x=>x.finish>0),'Finishing did not close round');
+  const rematch=(await call('start',{...links[0],limit:5})).room;
+  const ready=await call('get',{code,id:late.id,limit:4});
+  check(rematch.code===code&&rematch.round===room.round+1&&rematch.participantCount===101&&!ready.myPlayer.spectator,'Same-code rematch missed late pilot');
+  const detail=Object.fromEntries(Object.entries(marks).map(([what,data])=>[what,{n:data.length,p95_ms:Math.round(data.toSorted((a,b)=>a-b)[Math.ceil(data.length*.95)-1])}]));
+  say('PASS: 100 finish; late pilot enters same-code rematch. '+JSON.stringify({ms:Math.round(performance.now()-start),requests:detail}));
+ }catch(e){say('FAIL: '+e.message);}
+ finally{await pool(links.reverse(),15,p=>call('leave',{...p,limit:1}).catch(()=>{}));btn.disabled=false;}
+};
+</script></html>

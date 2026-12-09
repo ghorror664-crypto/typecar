@@ -1,0 +1,10 @@
+CREATE TABLE typecar_pilots (
+ id TEXT PRIMARY KEY NOT NULL,
+ key_hash TEXT NOT NULL,
+ name TEXT NOT NULL,
+ avatar TEXT NOT NULL,
+ score_wpm INTEGER NOT NULL DEFAULT 0,
+ best_wpm INTEGER NOT NULL DEFAULT 0,
+ runs INTEGER NOT NULL DEFAULT 0,
+ created_at INTEGER NOT NULL
+);

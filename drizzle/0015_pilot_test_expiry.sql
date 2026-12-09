@@ -1,0 +1,1 @@
+CREATE INDEX typecar_pilot_test_expiry ON typecar_pilot_test_tickets(expires_at);

@@ -1,0 +1,67 @@
+.race-format {
+ min-width:0;
+ width:100%;
+ margin:.3rem 0 .85rem;
+ padding:.55rem .65rem .7rem;
+ border:1px solid #364e68;
+ border-radius:.85rem;
+ background:#101e30e6;
+ container-type:inline-size;
+}
+.race-format legend {
+ padding:0 .38rem;
+ color:#c7def1;
+ font-size:.875rem;
+ font-weight:700;
+}
+.race-format-grid {
+ display:grid;
+ grid-template-columns:minmax(0,1fr);
+ gap:.65rem;
+}
+.race-format-group {min-width:0}
+.race-format-group + .race-format-group {
+ border-top:1px solid #30465d;
+ padding-top:.6rem;
+}
+.race-format-label {
+ display:block;
+ margin:0 0 .3rem;
+ color:#c3d8ec;
+ font-size:.875rem;
+ font-weight:750;
+}
+.race-format-values {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem}
+.race-format .race-format-values button {
+ width:100%;
+ min-width:0;
+ min-height:2.75rem;
+ gap:.25rem;
+ padding:.24rem .2rem;
+ border:1px solid #3b526d;
+ border-radius:.5rem;
+ background:#14263b;
+ color:#e2edf8;
+ font:inherit;
+ font-size:.875rem;
+ font-weight:750;
+ font-variant-numeric:tabular-nums;
+ white-space:nowrap;
+}
+.race-format .race-format-values button span {font-weight:500}
+.race-format .race-format-values button:hover:not(:disabled) {border-color:#a5cce8}
+.race-format .race-format-values button[aria-pressed=true] {
+ border-color:#bde9ff;
+ background:#bde9ff;
+ color:#0c2536;
+}
+.race-format .race-format-values button:focus-visible {outline:2px solid #ffc775;outline-offset:2px}
+.race-format .race-format-values button:disabled {cursor:default}
+@container (min-width:46rem) {
+ .race-format-grid {grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:.8rem}
+ .race-format-group + .race-format-group {padding:0 0 0 .8rem;border:0;border-left:1px solid #30465d}
+ .race-format-time .race-format-values {grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media (max-width:760px) {
+ .test-short.keyboard-open .race-format {display:none}
+}

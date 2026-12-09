@@ -1,0 +1,83 @@
+/* Hallmark · theme: Night Session (design.md) · genre: atmospheric · shape: interactive motorsport poster · signature: type the city to move the coupe · job: race · scope: app */
+/* Hallmark · pre-emit critique: P5 H4 E4 S4 R4 V4 · weakest: H, placed the racing coupe across the amber track and made each letter move it. */
+:root {
+  --asphalt: #171815;
+  --asphalt-line: #3c4246;
+  --signal: #ffc249;
+  --signal-hover: #ffe2a5;
+  --chalk: #f5f1df;
+  --steel: #c4cbd0;
+  --shade: #0b1016eb;
+  --glass: #101821a8;
+  --clear: transparent;
+  --track-light: #ffe197; --track-dark: #de9e2f; --typo: #ffaba2; --shadow: #13100966; --display: Impact, 'Arial Narrow', 'Segoe UI', sans-serif;
+  --ui: 'Segoe UI', system-ui, sans-serif;
+  --page-edge: clamp(16px, 4vw, 58px);
+}
+html, body { overflow-x: clip; }
+body.circuit-edition { background: var(--asphalt); }
+.circuit-edition :is(.site-header,.site-footer,.race-home) { max-width: 1440px; padding-inline: var(--page-edge); margin-inline: auto; }
+.circuit-edition .site-header nav { background: none; border: 0; box-shadow: none; backdrop-filter: none; }
+.circuit-edition .site-header nav a { border-radius: 3px; letter-spacing: normal; text-transform: none; }
+.circuit-edition .site-header nav a[aria-current="page"] { background: var(--signal); color: var(--asphalt); }
+.circuit-edition .wordmark svg { color: var(--signal); }
+.circuit-edition :is(a, button, input, textarea, summary):focus-visible { outline: 3px solid var(--signal); outline-offset: 3px; }
+.race-home { padding-block: clamp(16px, 2vw, 28px) 0; font-family: var(--ui); }
+.race-links { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin-block: 16px 32px; border-block: 1px solid var(--asphalt-line); }
+.race-links a { display: flex; align-items: center; gap: 16px; padding: 20px; text-decoration: none; color: var(--chalk); font-size: 1.18rem; font-weight: 650; }
+.race-links a + a { border-inline-start: 1px solid var(--asphalt-line); }
+.race-links a > svg:first-child { width: 26px; height: 26px; color: var(--signal); }
+.race-links small { display: block; color: var(--steel); font-weight: 400; font-size: .875rem; margin-top: 2px; }
+.race-links a > svg:last-child { margin-inline-start: auto; }
+.race-links a:hover { color: var(--signal); }
+.circuit-edition .circuit-label { text-transform: none; letter-spacing: normal; }
+@media(max-width:640px) { .race-links { grid-template-columns: minmax(0,1fr); margin-block: 12px 24px; }
+  .race-links a { padding: 16px 4px; }
+  .race-links a + a { border-inline-start: 0; border-top: 1px solid var(--asphalt-line); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .race-home *, .site-snowfall * { animation: none !important; transition: none !important; }
+}
+.race-home a:active { opacity: .82; }
+
+.race-cover { isolation: isolate; position: relative; display: grid; grid-template-columns: minmax(0,.92fr) minmax(0,1.08fr); align-items: center; min-height: clamp(460px,40vw,590px); border-block: 1px solid var(--asphalt-line); }
+.poster-art { position: absolute; inset: 0; overflow: clip; z-index: -1; pointer-events: none; }
+.poster-art::before { content: ''; position: absolute; inset: 0; background: var(--signal); clip-path: polygon(64% 0,100% 0,100% 100%,42% 100%); }
+.poster-art i { position: absolute; inset: 0; background: var(--track-light); clip-path: polygon(83% 0,86% 0,64% 100%,61% 100%); }
+.poster-art::after { content: ''; position: absolute; inset: 0; background: var(--track-dark); clip-path: polygon(87% 0,88% 0,66% 100%,65% 100%); }
+.race-intro { padding: 36px 0; z-index: 1; }
+.race-intro h1 { font: italic 400 clamp(78px,8.8vw,142px)/.92 var(--display); color: var(--chalk); letter-spacing: -.015em; min-width: 0; overflow-wrap: break-word; text-wrap: balance; margin: 0 0 28px; }
+.race-intro p { color: var(--steel); max-width: 32ch; line-height: 1.5; margin: 0 0 24px; }
+.race-choices { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.race-choices a { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 8px; padding: 12px 4px; color: var(--chalk); font-weight: 650; text-decoration: none; }
+.race-choices a:first-child { background: var(--signal); color: var(--asphalt); padding-inline: 24px; box-shadow: 3px 3px 0 var(--asphalt),4px 4px 0 var(--signal); }
+.race-choices a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.starting-grid { position: relative; align-self: stretch; display: grid; align-content: center; padding-bottom: 12px; }
+.starting-car { width: 90%; transition: transform .22s ease-out; }
+.starting-car img { display: block; height: auto; width: 100%; filter: drop-shadow(0 12px 5px var(--shadow)); }
+.starter-control { position: absolute; bottom: 24px; right: 20px; display: flex; align-items: center; flex-wrap: wrap; gap: 12px; color: var(--asphalt); font-size: .9rem; }
+.starter-input { position: relative; background: var(--asphalt); color: var(--steel); padding: 8px 16px; font: 600 1.2rem/1.5 var(--ui); border-radius: 4px; }
+.starter-input b { color: var(--signal); }
+.starter-input input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: text; }
+.starter-input:focus-within { outline: 2px solid var(--asphalt); outline-offset: 3px; }
+.starter-input[data-error=true] { color: var(--typo); }
+.starter-control button { color: var(--asphalt); }
+.starter-note { position: absolute; top: 100%; right: 0; font-size: .75rem; }
+@media(max-width:760px) {
+  .race-cover { grid-template-columns: minmax(0,1fr); min-height: auto; }
+  .race-intro { padding: 28px 0 24px; }
+  .race-intro h1 { font-size: clamp(68px,16vw,102px); margin-bottom: 16px; }
+  .race-intro p { margin-bottom: 16px; }
+  .race-choices { gap: 12px; }
+  .race-choices a { font-size: .9rem; }
+  .race-choices a:first-child { padding-inline: 16px; }
+  .poster-art { top: auto; height: clamp(200px,50vw,300px); }
+  .poster-art::before { clip-path: polygon(30% 0,100% 0,100% 100%,0 100%); }
+  .starting-grid { height: clamp(200px,50vw,300px); padding-bottom: 32px; }
+  .starting-car { width: 84%; }
+  .starter-control { bottom: 16px; right: 12px; }
+}
+@media(prefers-reduced-motion:reduce) { .starting-car { transition: none; } }
+
+.starter-control button:disabled { background: var(--asphalt-line); color: var(--steel); cursor: not-allowed; }
+

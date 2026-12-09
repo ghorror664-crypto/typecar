@@ -1,0 +1,24 @@
+/* A decorative snowfall plane for the whole site. The typing surface is above it. */
+body.winter-edition{isolation:isolate}
+.site-snowfall{position:fixed;inset:0;z-index:2;overflow:hidden;overflow:clip;pointer-events:none;user-select:none;contain:layout paint}
+.site-snowflake{
+ position:absolute;top:-12px;left:var(--flake-x);width:var(--flake-size);height:var(--flake-size);
+ border-radius:50%;background:radial-gradient(circle at 44% 38%,#faffff 0,#e6f4ffb8 49%,#c7e7ff15 75%,transparent 82%);
+ animation:typecar-flake-fall var(--flake-duration) linear var(--flake-delay) infinite;
+ opacity:.55;
+}
+.site-snowflake[data-depth=mid]{opacity:.7}
+.site-snowflake[data-depth=near]{opacity:.82;background:radial-gradient(circle at 45% 40%,#fbffffe6 0,#deefffb3 40%,#bbddff3a 66%,transparent 87%)}
+.winter-edition .typing{z-index:3}
+/* Continue snowing around the game, but never in front while a racer is writing. */
+.winter-edition:has(.typing:focus-within) .site-snowfall{z-index:-1}
+@keyframes typecar-flake-fall{
+ 0%{transform:translate3d(0,-3vh,0)}
+ 28%{transform:translate3d(calc(var(--flake-drift)*.6),27vh,0)}
+ 55%{transform:translate3d(calc(var(--flake-drift)*.22),55vh,0)}
+ 79%{transform:translate3d(calc(var(--flake-drift)*.83),81vh,0)}
+ 100%{transform:translate3d(var(--flake-drift),105vh,0)}
+}
+@media(max-width:1050px){.site-snowflake:nth-child(4n){display:none}}
+@media(max-width:560px){.site-snowflake:nth-child(even){display:none}}
+@media(prefers-reduced-motion:reduce),print{.site-snowfall{display:none}.site-snowflake{animation:none}}

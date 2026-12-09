@@ -1,0 +1,89 @@
+/* Local board styles. Ranked identity is supplied by the shared PilotMark. */
+.timing-page{--tower-bg:#0b1422;--tower-line:#324861;--tower-muted:#b7c4d5;--tower-gold:#ffd375;max-width:1250px;margin:auto;padding:22px max(22px,4vw) 35px;color:#f5f7fa}
+.timing-mast{padding:21px clamp(18px,4vw,38px);margin:0 0 15px;min-height:196px;max-width:none;border:1px solid #56678491;border-radius:16px;overflow:hidden;position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;background:linear-gradient(90deg,#091522ec 12%,#101e2bd8 55%,#131d2c40 100%),url('/scene/toshkent.svg') center 59% / cover;box-shadow:0 10px 30px #02050876}
+.timing-mast:before{content:"";position:absolute;inset:auto 0 0;height:4px;background:linear-gradient(90deg,#f3b747 0 12%,#5e341680 12% 31%,#9c6d2959 31% 46%,transparent 68%);pointer-events:none}
+.timing-mast h1,.timing-tower h2,.timing-state h3{letter-spacing:-.054em;line-height:1.04;margin:0;color:#f7f8fb}
+.timing-mast h1{font-size:clamp(2.45rem,7vw,4.3rem);font-weight:880;font-style:italic}
+.timing-mast-copy>p:last-child{margin:12px 0 0;max-width:58ch;color:#c5d3e5;font-size:.99rem}
+.timing-kicker,.timing-state-label,.timing-count,.timing-mast-label{margin:0 0 8px;font:720 .73rem/1.3 ui-monospace,monospace;letter-spacing:.14em;color:var(--tower-gold);display:flex;align-items:center;gap:7px}
+.timing-flag{flex:none;width:16px;height:12px;transform:skew(-8deg);background:repeating-conic-gradient(#ffd375 0 25%,#40351f 0 50%) 0 0/6px 6px}
+.timing-mast-number{display:grid;justify-items:end;gap:2px;border-right:3px solid var(--tower-gold);padding:8px 12px 8px 10px;background:linear-gradient(90deg,transparent,#111c2fdb);white-space:nowrap}
+.timing-mast-number strong{color:#f5f5ed;font:850 clamp(1.4rem,4.7vw,2.55rem)/1 system-ui,sans-serif;letter-spacing:-.07em}
+.timing-mast-number b,.timing-mast-number strong span{color:var(--tower-gold)}.timing-mast-number small{color:var(--tower-muted)}
+.timing-mast-label{margin:0;font-size:.65rem;color:#f1d7aa}
+.timing-podium{display:grid;grid-template-columns:1.14fr 1fr 1fr;gap:10px;margin:0 0 13px}
+.timing-podium-card{--place:#c5c9db;min-width:0;border:1px solid color-mix(in srgb,var(--place),#232e40 67%);border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 4% 49%,color-mix(in srgb,var(--place) 23%,#142135),transparent 74%),#111b2a;padding:10px 12px}
+.timing-podium-card[data-place="1"],.timing-table tr[data-front="1"]{--place:#ffd375}
+.timing-podium-card[data-place="2"],.timing-table tr[data-front="2"]{--place:#c8deff}
+.timing-podium-card[data-place="3"],.timing-table tr[data-front="3"]{--place:#f4ae85}
+.timing-podium-cap{display:flex;align-items:center;gap:7px;color:var(--place);font:720 .63rem/1.25 ui-monospace,monospace;letter-spacing:.11em}
+.timing-podium-cap span:first-child{padding:4px 6px;background:var(--place);color:#141923;border-radius:3px}
+.timing-podium-pilot,.timing-row-person{display:flex;align-items:center;gap:9px;min-width:0}
+.timing-podium-pilot{margin-top:7px;min-height:63px}
+.timing-podium-score{color:var(--place);font-size:.76rem;font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums}
+.timing-podium-score strong{font-size:1.52rem;letter-spacing:-.045em;line-height:1.1}
+.timing-tower{background:var(--tower-bg);border:1px solid #36506e;border-radius:14px;overflow:hidden}
+.timing-tower-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px 0;background:linear-gradient(95deg,#283d55aa,#0b1422)}
+.timing-tower-head .timing-kicker{margin:0 0 5px}.timing-tower h2{font-size:1.52rem}
+.timing-count{color:#d4e4f5;margin:0;padding:5px 7px;border:1px solid #566b859e;border-radius:4px;letter-spacing:.075em;white-space:nowrap}
+.timing-rule{margin:0;padding:9px 16px 13px;color:var(--tower-muted);font-size:.88rem;line-height:1.45;background:linear-gradient(95deg,#283d5588,#0b1422)}
+.timing-state{position:relative;isolation:isolate;border-top:1px solid #2c425b;padding:19px 16px;color:var(--tower-muted)}
+.timing-state-label{font-size:.68rem;color:#eed7a7}
+.timing-state h3{font-size:clamp(1.3rem,5vw,2.1rem)}
+.timing-state p{max-width:54ch;margin:8px 0 12px;line-height:1.5}
+.timing-empty{background:linear-gradient(105deg,#111c2e 28%,#0d1622 92%)}
+.timing-empty-lanes{position:absolute;inset:12% 3% 6% 48%;z-index:-1;display:grid;gap:5px;opacity:.39;transform:skew(-20deg);mask-image:linear-gradient(90deg,transparent,#000)}
+.timing-empty-lanes span{border-block:1px solid #91afc34f;background:linear-gradient(90deg,#28476c10,#40618166)}
+.timing-empty-lanes span:after{content:"";position:absolute;inset:0 0 0 auto;width:27px;border:1px dashed #a9bfd575;background:repeating-conic-gradient(#bcd6e960 0 25%,transparent 0 50%) 0 0/11px 11px}
+.timing-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.timing-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none}
+.timing-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.timing-table{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+.timing-col-place{width:60px}.timing-col-speed{width:124px}
+.timing-table th,.timing-table td{text-align:left;padding:9px 11px;border-top:1px solid #273b54}
+.timing-table th:first-child,.timing-table td:first-child{padding-left:14px}
+.timing-table th:last-child,.timing-table td:last-child{padding-right:14px}
+.timing-table th:nth-child(n+3),.timing-table td:nth-child(n+3){text-align:right;white-space:nowrap}
+.timing-table thead{background:#192a41;color:#d0dcee;font-size:.74rem;letter-spacing:.08em;text-transform:uppercase}
+.timing-table tbody tr:nth-child(even){background:#111e30}
+.timing-table tbody tr.timing-row-own{background:#33291d}
+.timing-table tbody tr.timing-row-own td:first-child{box-shadow:inset 3px 0 var(--tower-gold)}
+.timing-place{min-width:27px;display:inline-flex;justify-content:center;background:#18263a;color:#c7d7eb;font:800 .9rem/1.4 ui-monospace,monospace;border-radius:4px;padding:3px 5px}
+.timing-table tr[data-front] .timing-place{background:var(--place);color:#141923}
+.timing-racer-name{display:grid;gap:2px;min-width:0}
+.timing-racer-name strong{overflow-wrap:anywhere;font-weight:740;line-height:1.14}
+.timing-racer-name small{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;color:#bac8dc;font-size:.73rem;line-height:1.125}
+.timing-you{padding:1px 4px;border-radius:3px;background:#664c21;color:#ffe3a1;font-weight:800}
+.timing-speed{color:#ffdc91;font-size:1.06rem;font-weight:820}
+.timing-unit{font-size:.67rem;color:#c2d0e2}
+@media(max-width:680px){
+ .timing-page{padding:12px 12px 23px}
+ .timing-mast{min-height:166px;padding:15px 12px;column-gap:8px}
+ .timing-mast h1{font-size:clamp(2.1rem,8vw,2.9rem)}
+ .timing-mast-copy>p:last-child{font-size:.85rem;margin-top:7px}
+ .timing-mast-label{font-size:.54rem}.timing-mast-number{padding-right:6px}
+ .timing-podium{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .timing-podium-card{padding:7px 6px}
+ .timing-podium-pilot{flex-direction:column;align-items:flex-start;gap:3px;min-height:83px}
+ .timing-podium-pilot>span:first-child{width:100%;height:49px;align-items:center}
+ .timing-podium-pilot>span:first-child>*{transform:scale(.74);transform-origin:left center}
+ .timing-podium-pilot .timing-racer-name{font-size:.79rem}
+ .timing-podium-cap{gap:3px;letter-spacing:.02em;font-size:.53rem}
+ .timing-podium-cap span:first-child{padding:3px}
+ .timing-podium-score strong{font-size:1.22rem}
+ .timing-col-place{width:46px}.timing-col-speed{width:80px}.timing-col-best{width:70px}
+ .timing-table th,.timing-table td{padding:7px 5px}
+ .timing-table th:first-child,.timing-table td:first-child{padding-left:8px}
+ .timing-table th:last-child,.timing-table td:last-child{padding-right:8px}
+ .timing-row-person{gap:5px}.timing-table tbody{font-size:.84rem}
+ .timing-unit{font-size:.59rem}.timing-speed{font-size:.94rem}
+ .timing-tower-head,.timing-rule,.timing-state{padding-left:10px;padding-right:10px}
+}
+@media(max-width:360px){.timing-mast-label{letter-spacing:.07em}.timing-table .timing-best,.timing-col-best{display:none}.timing-col-speed{width:71px}.timing-podium-cap span:last-child{font-size:.48rem}}
+@media(prefers-reduced-motion:reduce){.timing-page *{animation:none!important;transition:none!important}}
+.timing-podium:has(.timing-podium-card:only-child){grid-template-columns:1fr}
+.timing-podium:has(.timing-podium-card[data-place="2"]:last-child){grid-template-columns:1.1fr 1fr}
+@media(max-width:680px){.timing-podium:has(.timing-podium-card:only-child) .timing-podium-pilot{flex-direction:row;align-items:center;min-height:60px;gap:5px}.timing-podium:has(.timing-podium-card:only-child) .timing-podium-pilot>span:first-child{width:auto}}
+.timing-start-actions{margin:0;padding:0 16px 15px}
+.timing-start-actions a{text-decoration:none;display:inline-flex;align-items:center}
+@media(max-width:520px){.timing-start-actions{padding:0 10px 12px}.timing-mast-number small{white-space:normal;text-align:right;max-width:11ch}}
