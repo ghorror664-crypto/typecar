@@ -1,0 +1,115 @@
+/* Hallmark · theme: Night Session · shape: cockpit, grid entry, timing sheet and pilot licence · signature: the real race and pilot record · scope: app */
+/* Hallmark · pre-emit critique: P5 H4 E4 S4 R4 V4 · weakest: H, moved setup beside the solo track and grouped identity on the licence. */
+/* Hallmark · waive 80 · earned frame artwork from PilotMark · pilot identity and selectable rewards require the original frame artwork */
+:root {
+  --pit-panel: #22231f;
+  --pit-paper: #efecdc;
+  --pit-paper-line: #b8b6a7;
+  --pit-smoke: #d0cdbf;
+  --pit-ink: #20211d;
+  --pit-image-shade: #14150fea;
+  --pit-image-fade: #14150f22;
+}
+.circuit-edition .pit-interface {
+  --rm-card: var(--pit-panel); --rm-line: var(--asphalt-line); --rm-surface: var(--pit-panel);
+  --tower-bg: var(--pit-paper); --tower-line: var(--pit-paper-line); --tower-muted: var(--pit-ink);
+  --garage-muted: var(--pit-smoke); --circuit-panel-radius: 4px; --circuit-control-radius: 4px;
+  width: 100%; max-width: 1344px; padding-inline: var(--page-edge); margin-inline: auto;
+}
+.circuit-edition .pit-interface h1 {
+  font: italic 400 clamp(48px,5.8vw,84px)/1 var(--display); color: var(--chalk);
+  letter-spacing: -.012em; min-width: 0; overflow-wrap: break-word; text-wrap: balance; text-shadow: none;
+}
+.pit-interface :is(button,a,input,summary,textarea):focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; }
+.pit-interface :is(button,a):active { opacity: .86; }
+.pit-interface button:disabled { color: var(--steel); background: var(--asphalt-line); cursor: not-allowed; }
+.circuit-edition .pit-interface :is(.primary,.rm-primary) { background: var(--signal); color: var(--asphalt); border: 1px solid var(--signal); border-radius: 3px; box-shadow: none; }
+.circuit-edition .pit-interface :is(.primary,.rm-primary):hover { background: var(--signal-hover); }
+.circuit-edition .pit-interface :is(.outline-button,.audio-toggle,.profile-pencil) { border: 1px solid var(--asphalt-line); background: var(--pit-panel); color: var(--chalk); border-radius: 3px; }
+.pit-interface .pit-settings, .pit-interface .pit-drive { min-width: 0; }
+.circuit-edition .pit-interface .race-format { border: 0; padding: 0; background: none; }
+.pit-interface .race-format :is(legend,.race-format-label) { color: var(--steel); padding-inline: 0; }
+.pit-interface .race-format .race-format-values button { border-radius: 3px; background: var(--pit-panel); color: var(--chalk); border: 1px solid var(--asphalt-line); }
+.pit-interface .race-format .race-format-values button[aria-pressed=true] { background: var(--signal); color: var(--asphalt); border-color: var(--signal); }
+.circuit-edition .pit-interface .test-track { border-radius: 3px; border-color: var(--asphalt-line); }
+.circuit-edition .pit-interface .circuit-telemetry { background: var(--pit-panel); margin-top: 0; border-color: var(--asphalt-line); }
+.circuit-edition .pit-interface .circuit-metric { padding: 8px 12px; }
+.circuit-edition .pit-interface .circuit-metric strong { color: var(--chalk); font-variant-numeric: tabular-nums; }
+.circuit-edition .pit-interface .circuit-metric-primary strong { color: var(--signal); }
+.circuit-edition .pit-interface .typing { background: var(--pit-panel); border: 1px solid var(--asphalt-line); padding: 12px 20px; border-radius: 2px; }
+.circuit-edition .pit-interface .letters { color: var(--pit-smoke); }
+.circuit-edition .pit-interface :is(.rm-room-head,.rm-lobby,.rm-board,.rm-scene) { background: var(--pit-panel); border-color: var(--asphalt-line); border-radius: 4px; }
+@media (min-width: 980px) {
+  .circuit-edition .pit-interface.grand-test { display: grid; grid-template-columns: minmax(220px,.34fr) minmax(0,1fr); gap: 32px; align-items: start; padding-top: 36px; }
+  .pit-interface .pit-settings { border-top: 4px solid var(--signal); padding-top: 16px; }
+  .pit-interface .pit-settings h1 { font-size: clamp(40px,4.6vw,64px); }
+  .pit-interface .pit-settings .race-format-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 20px; }
+  .pit-interface .pit-settings .race-format-values { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+.circuit-edition .pit-interface .rm-entry { border-radius: 0; border: 0; background: var(--asphalt); padding: 0; gap: 0; }
+.pit-interface .rm-entry-art { background: var(--pit-panel); }
+.pit-interface .rm-entry-art::before { background: linear-gradient(180deg,var(--pit-image-shade),var(--pit-image-fade) 80%),url('/scene/night-gp.webp') center 64% / cover; right: 38%; }
+.pit-interface .rm-entry-art::after { display: none; }
+.pit-interface .rm-entry-copy { padding: 32px; min-height: 360px; }
+.circuit-edition .pit-interface .rm-entry-copy h1 { max-width: 10ch; }
+.circuit-edition .pit-interface .rm-entry-card { align-self: stretch; display: flex; flex-direction: column; justify-content: center; padding: clamp(24px,4vw,56px); border-radius: 0; box-shadow: none; background: var(--pit-panel); color: var(--chalk); border: 0; border-top: 5px solid var(--signal); }
+.circuit-edition .pit-interface .rm-entry-tabs { padding: 0; border: 0; border-radius: 0; background: none; gap: 8px; }
+.pit-interface .rm-entry-tabs button { border-radius: 0; background: none; border-bottom: 2px solid var(--asphalt-line); color: var(--steel); }
+.pit-interface .rm-entry-tabs button[aria-pressed=true] { background: none; border-color: var(--signal); color: var(--signal); box-shadow: none; }
+.pit-interface .rm-enter-form input { background: var(--asphalt); border-color: var(--asphalt-line); border-radius: 2px; }
+.circuit-edition .pit-interface .timing-mast { background: none; border: 0; border-radius: 0; padding: 16px 0 24px; min-height: 160px; }
+.pit-interface .timing-mast::before,.pit-interface .garage-hero::after,.pit-interface .garage-hero::before { display: none; }
+.circuit-edition .pit-interface .timing-mast-number { background: var(--signal); color: var(--asphalt); border: 0; border-radius: 0; padding: 16px 32px; transform: skewX(-8deg); }
+.pit-interface .timing-mast-number :is(strong,b,small) { color: var(--asphalt); }
+.pit-interface .timing-mast-number strong { font: 400 clamp(32px,5vw,68px)/1 var(--display); }
+.circuit-edition .pit-interface .timing-tower { background: var(--pit-paper); color: var(--pit-ink); border: 0; border-top: 5px solid var(--signal); border-radius: 0; padding: 24px; }
+.pit-interface .timing-tower :is(.timing-tower-head,.timing-state,.timing-rules,.timing-start-actions,.timing-table tr,.timing-table td,.timing-table th) { background: none; border-color: var(--pit-paper-line); }
+.pit-interface .timing-tower :is(h2,h3,p,summary,.timing-count,.timing-place,.timing-speed,.timing-unit,.timing-row-person,th,small) { color: var(--pit-ink); }
+.pit-interface .timing-tower .timing-empty-lanes { display: none; }
+.pit-interface .timing-tower-head,.pit-interface .timing-start-actions,.pit-interface .timing-state { padding-inline: 0; }
+.pit-interface .timing-table .timing-row-own { box-shadow: inset 4px 0 var(--track-dark); }
+.circuit-edition .pit-interface .garage-hero { padding: 0; gap: 0; background: var(--pit-panel); color: var(--chalk); border: 0; border-radius: 0; }
+.pit-interface .garage-identity { padding: 20px; background: var(--signal); color: var(--pit-ink); }
+.circuit-edition .pit-interface .garage-title h1 { color: var(--pit-ink); font-size: clamp(32px,4vw,56px); overflow-wrap: anywhere; }
+.pit-interface .garage-rank-name span:first-child { color: var(--pit-ink); }
+.circuit-edition .pit-interface .garage-goal { background: none; border: 0; padding: 24px; }
+.pit-interface .garage-progress { background: var(--asphalt-line); }
+.pit-interface .garage-progress > span { background: var(--signal); }
+.circuit-edition .pit-interface :is(.pilot-panel,.garage-trophy) { box-shadow: none; background: none; border: 0; border-radius: 0; padding: 16px 0; }
+.pit-interface .pilot-stats > div { border-radius: 0; border: 0; border-top: 1px solid var(--asphalt-line); background: var(--pit-panel); padding: 12px; }
+.circuit-edition .pit-interface .garage-emblem[data-selected] { border-radius: 3px; background: var(--pit-panel); border-color: var(--asphalt-line); box-shadow: none; }
+.circuit-edition .pit-interface .garage-emblem[data-selected=true] { border-color: var(--signal); }
+@media (max-width: 720px) {
+  .pit-interface .rm-entry-copy { min-height: 216px; padding: 20px; }
+  .pit-interface .rm-entry-art::before { right: 0; height: 224px; }
+  .circuit-edition .pit-interface .rm-entry-card { padding: 20px; }
+  .circuit-edition .pit-interface .timing-tower { padding: 16px; }
+  .circuit-edition .pit-interface .timing-mast { min-height: auto; }
+  .circuit-edition .pit-interface .timing-mast-number { padding: 8px 12px; }
+  .pit-interface .garage-identity,.circuit-edition .pit-interface .garage-goal { padding: 12px; }
+  .pit-interface .test-intro h1 { font-size: 40px; }
+}
+@media (prefers-reduced-motion: reduce) { .pit-interface *, .pit-interface *::before, .pit-interface *::after { transition: none !important; animation: none !important; } }
+
+.circuit-edition .pit-interface .garage-identity .profile-pencil:focus-visible,
+.circuit-edition .pit-interface .timing-tower :is(summary,a,button):focus-visible { outline-color: var(--pit-ink); }
+.circuit-edition .pit-interface .rm-enter-form input { border-color: var(--steel); }
+.circuit-edition .pit-interface .rm-entry-tabs button { white-space: nowrap; padding-inline: 4px; }
+.pit-interface .timing-table thead { background: var(--pit-paper); letter-spacing: normal; text-transform: none; }
+.pit-interface .timing-table :is(.timing-racer-name strong,.timing-speed,.timing-unit) { color: var(--pit-ink); }
+.pit-interface .timing-table .timing-place { background: var(--pit-panel); color: var(--chalk); }
+.circuit-edition .pit-interface .timing-table tr[data-front="1"] :is(.timing-place,.timing-speed) { color: var(--pit-ink); }
+@media(min-width:760px) {
+  .pit-interface .garage-stats .pilot-stats { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .pit-interface .garage-stats .pilot-stats > div { display: grid; gap: 8px; padding: 20px; }
+  .pit-interface .garage-stats dd { font-variant-numeric: tabular-nums; font-size: 2rem; }
+}
+
+.circuit-edition .pit-interface :is(.test-result,.rm-result) { border-radius: 0; border-top: 4px solid var(--signal); background: var(--pit-panel); }
+.pit-interface .email-account { margin-block: 20px; padding-block: 16px; border-block: 1px solid var(--asphalt-line); }
+.email-account h2 { margin: 0 0 12px; }
+.email-account form { display: grid; gap: 12px; max-width: 48ch; }
+.email-account label { display: grid; gap: 4px; }
+.email-account input { padding: 12px; background: var(--pit-panel); color: var(--chalk); border: 1px solid var(--steel); font: inherit; }
+.email-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.email-account p:empty { display: none; }

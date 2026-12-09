@@ -1,0 +1,183 @@
+.pilot-page{max-width:1080px;margin:0 auto;padding-block:clamp(28px,7vw,72px) 70px;color:#e8edfc}
+.pilot-title{margin-bottom:29px}
+.pilot-title h1{font-size:clamp(34px,7vw,60px);line-height:1.05;letter-spacing:-.055em;margin:10px 0 12px}
+.pilot-title p{margin:0;color:#b4bfdd}.pilot-title p:first-child{font-size:14px;letter-spacing:.15em;font-weight:800;color:#ffcf58}
+.pilot-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pilot-panel{padding:clamp(17px,4vw,25px);min-width:0;border:1px solid #31405f;background:linear-gradient(150deg,#18243a,#10182b 80%);border-radius:18px;box-shadow:0 13px 32px #06091338}
+.pilot-panel h2{font-size:21px;margin:0 0 14px;letter-spacing:-.02em}
+.pilot-profile-id{display:flex;align-items:center;gap:15px;margin:0 0 18px}.pilot-profile-id h2{margin:0 0 3px;overflow-wrap:anywhere}.pilot-profile-id span{font-size:14px;color:#b4bfdd}
+.pilot-panel .pilot-form{padding:0;border:0;background:none;width:100%;border-radius:0}
+.pilot-form label{display:block;color:#dbe4fc}.pilot-form input{width:100%;min-height:44px;padding:9px 12px;border:1px solid #435471;border-radius:8px;background:#111b30;color:#f4f7ff}
+.pilot-form fieldset{margin:14px 0 16px;border:0;padding:0;min-width:0}.pilot-form legend{margin:0 0 8px}
+.pilot-options{display:flex;flex-wrap:wrap;gap:6px}.pilot-form .pilot-option{padding:6px;border:1px solid transparent;border-radius:9px;background:#162138;min-height:43px;min-width:43px}.pilot-form .pilot-option[aria-pressed=true]{border-color:#ffcf58}
+.pilot-form .primary{width:auto}.pilot-form p{margin:.65em 0}
+.pilot-stats{display:grid;gap:8px;margin:0}.pilot-stats>div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #2e3b55}
+.pilot-stats dt{color:#d1dcf8}.pilot-stats dd{margin:0;font-size:19px;color:#ffcf58;font-weight:700;white-space:nowrap}.pilot-stats dd span{font-size:13px}
+.pilot-note{color:#b4bfdd;font-size:14px;margin:.9em 0}
+.pilot-link{display:inline-flex;color:#ffcf58;text-decoration:underline;text-underline-offset:.25em;min-height:43px;align-items:center}
+.pilot-ranks{margin-top:16px}.pilot-ranks ul,.pilot-board{list-style:none;margin:0;padding:0}
+.pilot-ranks ul{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.pilot-ranks li{display:flex;gap:10px;align-items:center}.pilot-ranks li span:not([aria-hidden]){display:block;font-size:13px;color:#b4bfdd}
+.pilot-board li{display:grid;grid-template-columns:25px 44px minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px 4px;border-bottom:1px solid #263550}
+.pilot-board li:last-child{border-bottom:0}.pilot-board .own-pilot{background:#ffd16619;border-radius:8px}.pilot-position{font-variant-numeric:tabular-nums}.pilot-board-name{overflow-wrap:anywhere}
+.pilot-board small{font-size:13px;color:#b4bfdd}.pilot-board-name small{display:block}.pilot-speed{font-size:20px;color:#ffcf58;white-space:nowrap}
+.pilot-empty{border:1px dashed #435471;border-radius:12px;padding:20px;margin-top:15px}
+@media(max-width:690px){.pilot-grid{grid-template-columns:1fr}.pilot-ranks ul{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}.pilot-ranks h2{font-size:19px}}
+
+/* Motorsport medals are the first thing a returning pilot sees. */
+.garage-page{--garage-night:#0a1326;--garage-panel:#111d32;--garage-ink:#f0f5ff;--garage-muted:#b4bfd5;padding-block:clamp(15px,4vw,38px) 60px;max-width:1160px}
+.garage-hero{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.33fr) minmax(220px,1fr);gap:clamp(14px,4vw,40px);align-items:center;padding:clamp(16px,4.7vw,40px);border:1px solid #334867;border-radius:20px;background:
+  linear-gradient(116deg,#121f37 1%,#0c1628 44%,#132037 100%);box-shadow:0 16px 34px #01050d69}
+.garage-hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:
+  repeating-linear-gradient(125deg,transparent 0 20px,#abc8ff0d 21px 23px,transparent 24px 40px),
+  radial-gradient(ellipse at 16% 48%,color-mix(in srgb,var(--rank-glow) 25%,transparent),transparent 61%);
+  mask-image:linear-gradient(90deg,#000,transparent 82%)}
+.garage-hero::after{content:"";position:absolute;inset:auto 0 0;height:2px;pointer-events:none;background:linear-gradient(90deg,transparent 3%,var(--rank-glow) 16%,transparent 70%);opacity:.68}
+.garage-identity{display:flex;align-items:center;gap:clamp(10px,1.8vw,21px);min-width:0}
+.garage-crest{display:grid;place-items:center;flex:0 0 auto;position:relative;isolation:isolate;width:clamp(126px,15vw,176px);aspect-ratio:1}
+.garage-crest::before{content:"";position:absolute;inset:5%;z-index:-1;border-radius:50%;background:
+  repeating-conic-gradient(from -14deg,var(--rank-glow) 0 1deg,transparent 1deg 14deg);
+  mask-image:radial-gradient(ellipse,transparent 55%,#000 56% 62%,transparent 63%);opacity:.51}
+.garage-crest svg{max-width:100%;height:auto;filter:drop-shadow(0 6px 9px #000d) drop-shadow(0 0 13px color-mix(in srgb,var(--rank-glow) 43%,transparent))}
+.garage-title{min-width:0}
+.garage-title h1{font-size:clamp(26px,6vw,62px);line-height:.98;letter-spacing:-.05em;margin:8px 0 11px;overflow-wrap:anywhere}
+.garage-kicker{color:#b8d4f3;font-weight:800;font-size:clamp(10px,2vw,13px);line-height:1.3;letter-spacing:.12em;margin:0;text-transform:uppercase}
+.garage-rank-name{display:flex;flex-wrap:wrap;gap:0 .44em;align-items:baseline;margin:0;color:var(--garage-muted);font-size:clamp(13px,2.2vw,16px)}
+.garage-rank-name span:first-child{font-weight:800;color:color-mix(in srgb,var(--rank-glow) 48%,white)}
+.garage-goal{min-width:0;align-self:center;padding:12px 15px;border:1px solid #354761;background:#091225b5;border-radius:12px}
+.garage-goal-title{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:clamp(12px,2.3vw,15px);font-weight:700}
+.garage-goal-title strong{color:color-mix(in srgb,var(--rank-glow) 60%,white);white-space:nowrap;font-variant-numeric:tabular-nums}
+.garage-progress{height:10px;margin:10px 0 7px;border-radius:4px;overflow:hidden;background:#26354e;box-shadow:inset 0 1px 3px #030a19}
+.garage-progress>span{display:block;height:100%;max-width:100%;background:linear-gradient(90deg,#8bb0eb,var(--rank-glow));box-shadow:0 0 9px var(--rank-glow);border-radius:4px}
+.garage-goal p{margin:0;color:var(--garage-muted);font-size:12px}
+.garage-trophy{margin:clamp(16px,4vw,29px) 0 clamp(16px,3.5vw,25px)}
+.garage-section-title{display:flex;gap:10px;align-items:flex-end;justify-content:space-between;margin:0 0 11px}
+.garage-section-title h2{margin:1px 0 0;font-size:clamp(22px,4.5vw,36px);letter-spacing:-.034em;line-height:1.05}
+.garage-board-link{white-space:nowrap;font-size:13px;gap:4px;min-height:38px}
+.garage-rank-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(5px,1.25vw,13px);list-style:none;padding:0;margin:0}
+.garage-emblem{position:relative;isolation:isolate;text-align:center;min-width:0;overflow:hidden;border-radius:clamp(8px,1.6vw,14px);border:1px solid #3a4b66;
+  padding:clamp(6px,1.65vw,13px) clamp(2px,1.4vw,11px) clamp(7px,2vw,15px);
+  background:linear-gradient(157deg,color-mix(in srgb,var(--emblem-shadow) 51%,#14223a),#0a1427 65%);box-shadow:0 11px 16px #04070f5e}
+.garage-emblem::after{content:"";position:absolute;z-index:-1;pointer-events:none;inset:17% -28% 10%;
+  background:radial-gradient(ellipse at center,color-mix(in srgb,var(--emblem) 29%,transparent),transparent 57%);mask-image:repeating-linear-gradient(0deg,#000 0 1px,#0007 2px 4px)}
+
+.garage-grid-number{font-size:clamp(8px,1.1vw,11px);font-variant-numeric:tabular-nums;font-weight:800;color:#aab6d1}
+
+.garage-emblem-art{display:grid;justify-items:center;align-items:center;width:100%;min-height:30px;aspect-ratio:1.37;overflow:visible}
+.garage-emblem-art>span{width:100%;justify-content:center}
+.garage-emblem-art svg{width:min(96%,119px);height:auto;filter:drop-shadow(0 6px 7px #030914c6)}
+.garage-emblem h3{font-family:inherit;font-weight:800;font-size:clamp(11px,2vw,21px);margin:3px 0 3px;line-height:1.12;white-space:nowrap;letter-spacing:-.035em}
+.garage-emblem p{margin:0}
+.garage-emblem-wpm{font-size:clamp(9px,1.5vw,15px);line-height:1.2;font-weight:800;color:color-mix(in srgb,var(--emblem) 53%,white)}
+.garage-emblem-sub{margin-top:4px!important;font-size:clamp(8px,1.28vw,12px);white-space:nowrap;color:#b5c3dc;font-variant-numeric:tabular-nums}
+.garage-legend{color:var(--garage-muted);font-size:13px;padding:9px 1px 0}
+.garage-legend summary{cursor:pointer;color:#cedaf2;min-height:30px;width:max-content;max-width:100%}
+.garage-legend p{max-width:64ch;margin:2px 0 7px}
+.garage-stats .pilot-link{margin-top:7px}.garage-page .pilot-panel .garage-kicker{margin-bottom:4px}
+@media(max-width:800px){
+ .garage-hero{grid-template-columns:1fr;gap:8px;padding:12px 12px 10px;border-radius:14px}
+ .garage-crest{width:clamp(110px,20vw,155px)}.garage-title h1{margin:5px 0 6px}.garage-goal{padding:8px 10px}
+ .garage-progress{margin:6px 0 4px;height:8px}.garage-section-title{margin-bottom:8px}
+ .garage-grid-number{display:none}
+}
+@media(max-width:360px){
+ .garage-page{padding-inline:10px}.garage-rank-grid{gap:4px}.garage-emblem-sub{letter-spacing:-.06em}
+ .garage-board-link{font-size:11px}
+}
+.garage-crest>span{width:100%;justify-content:center}.garage-crest .pilot-medal-svg{width:100%;height:auto}
+.garage-goal-action{display:inline-flex;color:#ffdfa2;font-size:.79rem;font-weight:750;margin-top:5px;padding:3px 0}
+@media(max-width:490px){
+ .garage-rank-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .garage-emblem-art{aspect-ratio:1.46}
+
+ .garage-emblem-sub{font-size:10px}.garage-emblem-wpm{font-size:11px}
+}
+@media(max-width:490px){.garage-emblem-art{aspect-ratio:1.13;margin-bottom:2px}.garage-emblem h3{position:relative;z-index:1}}
+
+/* Simple account controls; motorsport decoration belongs to the rank gallery. */
+.pilot-grid{margin-top:16px}
+.profile-settings{background:#131e31;border-color:#36445c}
+.profile-settings #pilot-edit{scroll-margin-top:5rem}
+.profile-picture-row{--picture-size:76px;display:grid;grid-template-columns:var(--picture-size) minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:10px;border:1px solid #52617b;border-radius:12px;background:#17243a;color:#edf4ff;text-align:left;margin:0 0 15px}
+.profile-picture-row:hover{background:#21324c}
+.profile-picture-row strong,.profile-picture-row small{display:block}.profile-picture-row small{color:#c1cbe0;font-size:13px;line-height:1.3;margin-top:2px}
+.profile-picture-circle{width:var(--picture-size);height:var(--picture-size);border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--profile-avatar-bg,#294359);color:var(--profile-avatar-ink,#e4f2fc);font-size:32px;font-weight:800}
+.profile-picture-circle img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.profile-symbols{margin:10px 0 13px}.profile-symbols summary{cursor:pointer;color:#c7dbf8;font-size:.9rem;min-height:32px;line-height:32px}
+.profile-pending{color:#cbe0ff;font-size:14px}.profile-error{color:#ffb4a9}
+.profile-dialog{box-sizing:border-box;max-width:min(440px,calc(100% - 24px));width:100%;max-height:calc(100dvh - 24px);padding:clamp(15px,4vw,23px);border:1px solid #4c607f;border-radius:24px;background:#19263c;color:#edf4ff;box-shadow:0 24px 70px #000a;font-family:inherit}
+.profile-dialog::backdrop{background:#020610b5}
+.profile-dialog-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.profile-dialog h2{margin:0;font-size:1.32rem}.profile-dialog p{margin:7px 0 10px;font-size:.9rem;line-height:1.45;color:#d2dff5}.profile-dialog p.profile-error{color:#ffb4a9}
+.profile-icon-button,.profile-secondary,.profile-done,.profile-text-button{font:inherit;border:0;cursor:pointer;min-height:42px;border-radius:24px}
+.profile-icon-button{width:42px;background:transparent;color:#d8e6ff;font-size:26px}
+.profile-crop-area{display:grid;place-items:center;padding:6px 0 10px}
+.profile-crop-area canvas,.profile-crop-area img,.profile-crop-empty{width:min(41vw,156px);height:auto;aspect-ratio:1;display:block;border-radius:50%;object-fit:cover;background:#233651;box-shadow:0 0 0 2px #7185a2}
+.profile-crop-area canvas{cursor:grab;touch-action:none}.profile-crop-area canvas:active{cursor:grabbing}.profile-crop-empty{display:grid;place-items:center;color:#d6e5fc;font-size:42px}
+.profile-file{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;pointer-events:none}
+.profile-secondary{background:#283c5b;color:#e2edff;border:1px solid #7185a2;padding:0 17px}
+.profile-pick{display:block;margin:3px auto 8px}
+.profile-crop-controls{display:grid;gap:2px;margin:3px 0 7px}.profile-crop-controls label{display:grid;grid-template-columns:7.8rem 1fr;gap:8px;align-items:center;font-size:.84rem;color:#dbe8ff}
+.profile-crop-controls input{width:100%;min-height:30px;accent-color:#bcd6ff}
+.profile-dialog-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:9px}
+.profile-done{padding:0 17px;background:#c8ddff;color:#13274a;font-weight:750}.profile-done:disabled{opacity:.45;cursor:default}
+.profile-text-button{padding:0 9px;background:none;color:#d5e3fc}
+.profile-dialog button:focus-visible,.profile-picture-row:focus-visible,.profile-dialog input:focus-visible{outline:2px solid #a5c9ff;outline-offset:3px}
+.garage-rank-grid{grid-template-columns:repeat(7,minmax(0,1fr))}
+
+.garage-emblem-art{aspect-ratio:1.06}
+.garage-emblem h3{font-size:clamp(.74rem,1.55vw,1.02rem);white-space:normal;overflow-wrap:anywhere}
+.garage-emblem-wpm{font-size:.87rem}
+@media(max-width:800px){.garage-rank-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:490px){.garage-rank-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.garage-emblem-art{aspect-ratio:1.04}.garage-emblem-wpm{font-size:.75rem}}
+
+.garage-crest-plain::before{display:none}.garage-crest-plain .pilot-medal-svg{filter:none}
+
+/* The gallery shows the frame itself, not a numbered badge. */
+.garage-trophy .garage-emblem{
+ background:linear-gradient(168deg,#182235,#0c1422 76%);
+ border-color:#364257;box-shadow:0 6px 16px #04070f45;
+}
+.garage-trophy .garage-emblem::after{display:none}
+.garage-trophy .garage-emblem-art{aspect-ratio:1.04}
+.garage-trophy .garage-emblem-art .pilot-medal-svg{
+ width:min(100%,122px);filter:drop-shadow(0 3px 3px #000a);
+}
+
+.garage-identity .garage-title{flex:1}
+.profile-pencil{
+ flex:0 0 44px;width:44px;height:44px;align-self:center;
+ color:#d8efff;background:#243950;border:1px solid #7293ad8c;border-radius:50%;padding:0;
+}
+.profile-pencil:hover,.profile-pencil[aria-expanded=true]{color:#edf8ff;background:#375a75}
+.profile-pencil:focus-visible{outline:2px solid #c5e8ff;outline-offset:3px}
+.profile-grid:not(.profile-grid-editing) .garage-stats{grid-column:1/-1}
+.profile-form-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+@media(max-width:360px){.garage-identity{gap:7px}}
+
+/* Status is indicated outside the artwork, so every frame stays legible. */
+
+/* Give the portrait its own space instead of squeezing it against the profile name. */
+@media(max-width:430px){
+ .garage-identity{position:relative;flex-direction:column;text-align:center;gap:2px;padding:0 10px 6px}
+ .garage-identity .garage-crest{width:clamp(119px,35vw,144px)}
+ .garage-identity .profile-pencil{position:absolute;inset:4px 1px auto auto}
+ .garage-identity .garage-title{width:100%}
+ .garage-identity .garage-rank-name{justify-content:center}
+ .profile-picture-row{--picture-size:64px;gap:9px;padding:8px}
+ .profile-picture-circle{font-size:27px}
+}
+
+/* Status marks sit above the artwork, not inside a frame. */
+.garage-trophy .garage-emblem-top{display:flex;justify-content:center;align-items:center;min-height:28px;margin-bottom:4px}
+.garage-trophy .garage-state{display:grid;place-items:center;width:28px;height:28px;border:1px solid #42556c;border-radius:8px;background:#101d2e;color:#a8bbd0}
+.garage-trophy .garage-state svg{width:16px;height:16px}
+
+
+/* An equipped frame has the only highlighted card border. */
+.garage-trophy .garage-emblem[data-selected=true]{border-color:var(--emblem);box-shadow:inset 0 0 0 1px var(--emblem),0 4px 20px color-mix(in srgb,var(--emblem) 20%,transparent)}
+.garage-frame-select{position:absolute;inset:0;width:100%;height:100%;z-index:2;border-radius:inherit;background:transparent;padding:0}
+.garage-frame-select:hover{background:#afd8ff08}
+.garage-frame-select[aria-disabled=true]{cursor:wait}
+.garage-frame-select:focus-visible{outline:2px dashed #e0ecff;outline-offset:-4px}
+.garage-equip-message{color:#cbe8bd;font-size:.85rem;margin:7px 0 0}
+.garage-equip-message:empty{margin:0}
+.garage-equip-error{color:#ffb3af}

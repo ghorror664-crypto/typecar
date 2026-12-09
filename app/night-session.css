@@ -1,0 +1,70 @@
+/* Night Session: winter photography for the place, asphalt for the controls,
+   amber for the next action. The playfield and real results get the contrast. */
+.night-skip{position:absolute;top:.5rem;left:.65rem;z-index:20;padding:.6rem .9rem;background:#0b1422;color:#fff;transform:translateY(-160%)}
+.night-skip:focus{transform:none}
+.circuit-edition :is(a,button,summary,input):focus-visible{outline:2px solid #ffd083;outline-offset:3px}
+.circuit-edition .night-home{max-width:1320px}
+.night-home .winter-hero{min-height:clamp(390px,39vw,535px);margin-top:clamp(10px,2vw,28px);border-color:#5d7890;background-position:65% 54%;box-shadow:none}
+.night-home .winter-hero::before{background:linear-gradient(90deg,#08121ff7 0%,#081421df 28%,#0b18268c 49%,transparent 83%),linear-gradient(0deg,#08121a80,transparent 54%)}
+.night-home .hero-copy h1{max-width:none;font-size:clamp(2.8rem,6.25vw,6.2rem);font-weight:850;line-height:.98;letter-spacing:-.068em;text-wrap:balance;color:#f4f8fd}
+.night-location{display:flex;align-items:center;gap:.5rem;margin:0 0 1rem;color:#f5ca83;font-weight:700;font-size:.92rem}
+.night-home .winter-summary{max-width:37ch;color:#e3ecf5}
+.night-home .hero-actions a{min-height:48px;border-radius:10px}
+.night-club{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.45rem 1rem;padding:1rem .15rem .15rem;border-top:1px solid #34475f;margin-top:1.05rem;color:#bbcddd}
+.night-club p{margin:0}.night-club>div{display:flex;flex-wrap:wrap;column-gap:1.15rem}
+.night-club a{display:inline-flex;align-items:center;min-height:44px;color:#e7f2ff;text-decoration:underline;text-underline-offset:.22em}
+.circuit-edition :is(.rm-main,.test-shell,.garage-page,.timing-page) :is(h1,h2){text-wrap:balance}
+.circuit-edition .grand-test .circuit-telemetry{grid-template-columns:repeat(3,minmax(0,1fr));padding:0;gap:0;border:0;border-block:1px solid #41546b;border-radius:0;background:none}
+.circuit-edition .grand-test .circuit-telemetry:has(.circuit-metric-distance){grid-template-columns:repeat(4,minmax(0,1fr))}
+.circuit-edition .grand-test .circuit-metric{padding:6px 10px;min-height:48px;background:none;border:0;border-radius:0}
+.circuit-edition .grand-test .circuit-metric+.circuit-metric{border-inline-start:1px solid #41546b}
+.circuit-edition .grand-test .circuit-metric dt{font-size:.78rem}
+.circuit-edition :is(.grand-test,.rm-main) .typing{background:#0b1421;border-color:#536d87}
+.circuit-edition :is(.grand-test,.rm-main) .typing.typing-active{border-color:#e8bf70}
+.circuit-edition :is(.grand-test,.rm-main) .letters{color:#a5b9cc}
+.circuit-edition :is(.grand-test,.rm-main) .letters .correct{color:#f2f8ff}
+.circuit-edition :is(.rm-room-head,.rm-lobby,.rm-scene,.rm-board,.test-result,.rm-result){--circuit-panel-radius:14px;box-shadow:none}
+.circuit-edition .rm-entry-card{background:#101c2b;border-color:#516a82;box-shadow:none}
+.circuit-edition .rm-entry .rm-entry-copy p{max-width:36ch;color:#dbe8f4}
+.night-context{font-size:.85rem;font-weight:650;color:#afc4d8;margin:0 0 .25rem}
+.circuit-edition .rm-result .rm-result-stats>div,.circuit-edition .test-result .result-grid>div{background:transparent;border:0;border-block-start:1px solid #57718a;border-radius:0}
+.circuit-edition .rm-result .rm-result-stats small{font-size:.8rem;letter-spacing:0;text-transform:none}
+.circuit-edition .garage-hero,.circuit-edition .timing-mast{box-shadow:none}
+.circuit-edition .garage-trophy .garage-emblem:not([data-selected=true]){background:#121e2e;border-color:#425871}
+.circuit-edition .garage-trophy .garage-emblem[data-selected=true]{background:#172132;border-color:#f1bf70}
+.circuit-edition .timing-mast-number{border:0;border-inline-start:1px solid #52657a;background:none;border-radius:0}
+.circuit-edition .timing-table tbody tr[data-front="1"] .timing-place{color:#ffdb90}
+.circuit-edition .timing-table tbody tr[data-front="1"] .timing-speed{color:#ffdb90}
+.timing-rules{margin-top:1rem;padding-top:.6rem;border-top:1px solid #3c5269;color:#becfe0}
+.timing-rules summary{cursor:pointer;min-height:40px;align-content:center;color:#e4eef8}
+.timing-rules p{margin:.25rem 0 .85rem;max-width:66ch}
+@media(max-width:650px){
+ .night-home .winter-hero{min-height:clamp(405px,112vw,535px);align-items:end;background-image:url('/scene/winter-mobile.webp'),url('/scene/toshkent.svg');background-position:center}
+ .night-home .winter-hero::before{background:linear-gradient(0deg,#08121ffb 3%,#081421e8 38%,#0a172787 67%,#09152015 100%)}
+ .night-home .winter-hero-copy{padding:1.1rem}
+ .night-home .hero-copy h1{font-size:clamp(2.25rem,9vw,3.9rem);text-wrap:wrap;line-height:1.02}
+ .night-home .hero-actions{margin-top:.9rem;gap:.4rem}
+ .night-home .hero-actions a{padding-inline:.58rem;font-size:.88rem}
+ .night-home .hero-actions svg{width:15px;height:15px}
+ .night-club{font-size:.9rem}
+ .circuit-edition .grand-test .circuit-metric{padding-inline:5px}
+ .circuit-edition .grand-test .circuit-metric dt{font-size:.72rem}
+ .circuit-edition .test-short.keyboard-open .circuit-metric{min-height:36px;padding-block:2px}
+ .test-short.keyboard-open .test-track .sectionhead{padding-top:4px}
+ .rm-shell[data-keyboard=true] .rm-race-edition{display:none}
+ .rm-shell[data-keyboard=true] .rm-track-driver .rm-member-avatar{--member-avatar:30px}
+}
+@media(prefers-reduced-motion:reduce){
+ .circuit-edition .night-home .hero-actions a,.circuit-edition :is(.vehicle,.rm-shared-car){transition:none!important}
+ .circuit-edition .night-home .hero-actions a:active{transform:none}
+}
+@media(max-width:360px){
+ .night-home .hero-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+ .night-home .hero-actions a{justify-content:center}
+}
+/* Identity remains legible when colors repeat without putting a portrait in the sky. */
+.rm-road-you{
+ position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);
+ color:#ffe09f;background:#131720;border-radius:3px;padding:1px 4px;
+ font:750 .62rem/.95 system-ui,sans-serif;white-space:nowrap;pointer-events:none
+}

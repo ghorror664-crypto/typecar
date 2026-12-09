@@ -1,0 +1,19 @@
+{
+  "name": "typecar-racing",
+  "main": "dist/server/index.js",
+  "compatibility_date": "2026-05-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "no_bundle": true,
+  "rules": [{ "type": "ESModule", "globs": ["**/*.js", "**/*.mjs"] }],
+  "assets": { "directory": "dist/client" },
+  "keep_vars": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "typecar-production",
+      "database_id": "7db87fa0-3dd7-4f97-8a08-3a451ea67431",
+      "migrations_dir": "drizzle"
+    }
+  ]
+}
