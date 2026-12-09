@@ -130,10 +130,7 @@ a.winter-tile:active{transform:scale(.98)}
  display:grid;place-items:center;width:var(--corner-avatar);height:var(--corner-avatar);border-radius:50%;
  justify-self:end;text-decoration:none;isolation:isolate;position:relative;
 }
-.profile-corner-plain{display:grid;place-items:center;width:calc(var(--corner-avatar) * .8);height:calc(var(--corner-avatar) * .8);border-radius:50%;overflow:hidden;background:var(--profile-avatar-bg,#294359);color:var(--profile-avatar-ink,#e4f2fc);font-size:1rem;font-weight:800}
-.profile-corner-plain svg{width:calc(var(--corner-avatar) * .37);height:calc(var(--corner-avatar) * .37)}
 .profile-corner .pilot-medal-svg{width:var(--corner-avatar);height:var(--corner-avatar)}
-.profile-corner:hover .profile-corner-plain{background:#35536b}
 @media(max-width:560px){
  .winter-edition .site-header{--corner-avatar:54px;gap:6px;min-height:59px;padding-block:6px}
  .winter-edition .site-header nav a{min-height:37px}
