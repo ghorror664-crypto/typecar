@@ -3,7 +3,9 @@ import RoomClient from "./room-client";
 import "./room.css";
 
 export const metadata:Metadata={
- title:"Room",
- description:"Olti belgili kod bilan do‘stlarni tungi Toshkent poygasiga chaqiring.",
+ title:"Do‘stlar bilan yozish poygasi — xona kodi",
+ description:"TypeCar’da xona oching, do‘stlaringizni olti belgili kod bilan chaqiring va bir matnni birga terib tezlik hamda aniqlikni solishtiring.",
+ alternates:{canonical:"/room"},
+ openGraph:{url:"/room",title:"Do‘stlar bilan yozish poygasi | TypeCar"},
 };
 export default function RoomPage(){return <RoomClient/>}
